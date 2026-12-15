@@ -127,6 +127,21 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .waimai-title { font-size: 16px; font-weight: bold; color: #333; margin-bottom: 4px; }
 .waimai-price { font-size: 15px; color: #ff4757; font-weight: bold; }
 .waimai-btn { background: #ffc300; color: #333; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; }
+
+/* 日曆頁 */
+#calendarPage { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #1c1c1e; z-index: 150; display: none; flex-direction: column; color: #fff; }
+.cal-top-bar { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #2c2c2e; }
+.cal-back { color: #ff6fa0; cursor: pointer; margin-right: 12px; }
+.cal-title { flex: 1; text-align: center; font-weight: 600; }
+.cal-month { text-align: center; font-size: 20px; font-weight: 600; margin: 16px 0; color: #ff6fa0; }
+.cal-weekdays, .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; padding: 0 10px; }
+.cal-weekdays div { font-size: 12px; color: #888; padding: 6px 0; }
+.cal-days div { padding: 10px 0; font-size: 14px; border-radius: 8px; }
+.cal-days .today { background: #ff6fa0; color: #fff; font-weight: bold; }
+.cal-days .other { color: #444; }
+.cal-events { padding: 16px; overflow-y: auto; }
+.cal-event { background: #2c2c2e; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.6; }
+.cal-event b { color: #ff6fa0; }
 </style>
 </head>
 <body>
@@ -138,6 +153,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   </div>
 
   <div class="screen">
+    <!-- 鎖屏 -->
     <div id="lockScreen">
       <div class="lock-top-text">
         <div class="date" id="lockDate"></div>
@@ -147,6 +163,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       <div class="slide-tip">上滑解锁</div>
     </div>
 
+    <!-- 密碼頁 -->
     <div id="passScreen">
       <div id="cancelBtn">取消</div>
       <div class="pass-title">输入密码</div>
@@ -162,13 +179,33 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       <div class="pass-tip" id="passTip"></div>
     </div>
 
+    <!-- 日曆頁（已修正，獨立於 passScreen 外） -->
+    <div id="calendarPage">
+      <div class="cal-top-bar">
+        <span class="cal-back" onclick="closeCalendar()">&lt;</span>
+        <span class="cal-title">日历</span>
+        <span style="width:24px;"></span>
+      </div>
+      <div class="cal-month" id="calMonth"></div>
+      <div class="cal-weekdays">
+        <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+      <div class="cal-events">
+        <div class="cal-event"><b>9月17日</b>｜汪苏泷生日 🎂</div>
+        <div class="cal-event"><b>每周三</b>｜录音日，晚上会给你发消息</div>
+        <div class="cal-event"><b>提醒</b>｜今天北京很冷，记得穿羽绒服</div>
+      </div>
+    </div>
+
+    <!-- 桌面 -->
     <div id="homeScreen">
       <div class="app-grid">
         <div class="app-item" onclick="openWechat()"><div class="app-icon wechat">💬</div><div class="app-name">微信</div></div>
         <div class="app-item" onclick="openWeibo()"><div class="app-icon weibo">👁</div><div class="app-name">微博</div></div>
         <div class="app-item" onclick="openWeather()"><div class="app-icon weather">⛅</div><div class="app-name">天气</div></div>
         <div class="app-item" onclick="openPhotos()"><div class="app-icon photo">🌄</div><div class="app-name">照片</div></div>
-        <div class="app-item"><div class="app-icon calendar">📅</div><div class="app-name">日历</div></div>
+        <div class="app-item" onclick="openCalendar()"><div class="app-icon calendar">📅</div><div class="app-name">日历</div></div>
         <div class="app-item"><div class="app-icon phone">📞</div><div class="app-name">通话</div></div>
         <div class="app-item"><div class="app-icon files">📁</div><div class="app-name">文件</div></div>
         <div class="app-item"><div class="app-icon qqmusic">🎵</div><div class="app-name">QQ音乐</div></div>
@@ -190,6 +227,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       <div class="home-indicator"></div>
     </div>
 
+    <!-- 微信列表 -->
     <div id="wechatList">
       <div class="wx-list-top">
         <span class="wx-back" onclick="backHome()">&lt; 桌面</span>
@@ -232,40 +270,34 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
-<div id="contactPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #1c1c1e; z-index: 95; display: none; flex-direction: column;">
-  <div class="wx-list-top">
-    <span class="wx-back" onclick="backWxList()">&lt; 微信</span>
-    <span class="wx-list-title">通讯录</span>
-    <span class="wx-add">+</span>
-  </div>
-  <div class="chat-list">
-    <div class="chat-item">
-      <div class="chat-avatar" style="background:#ff9f00; color:#fff; display:grid; place-items:center; font-size:24px;">👤</div>
-      <div class="chat-info">
-        <div class="chat-name">新的朋友</div>
+    <!-- 通訊錄 -->
+    <div id="contactPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #1c1c1e; z-index: 95; display: none; flex-direction: column;">
+      <div class="wx-list-top">
+        <span class="wx-back" onclick="backWxList()">&lt; 微信</span>
+        <span class="wx-list-title">通讯录</span>
+        <span class="wx-add">+</span>
+      </div>
+      <div class="chat-list">
+        <div class="chat-item">
+          <div class="chat-avatar" style="background:#ff9f00; color:#fff; display:grid; place-items:center; font-size:24px;">👤</div>
+          <div class="chat-info"><div class="chat-name">新的朋友</div></div>
+        </div>
+        <div class="chat-item" onclick="openChat('wangsulong')">
+          <img class="chat-avatar" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
+          <div class="chat-info"><div class="chat-name">汪苏泷 ❤️</div></div>
+        </div>
+        <div class="chat-item" onclick="openChat('bestfriend')">
+          <img class="chat-avatar" src="https://i.meee.com.tw/5RKv94E.jpg" />
+          <div class="chat-info"><div class="chat-name">闺蜜</div></div>
+        </div>
+        <div class="chat-item" onclick="openChat('danning')">
+          <img class="chat-avatar" src="https://i.meee.com.tw/eHjATvq.jpg" />
+          <div class="chat-info"><div class="chat-name">丹宁姐</div></div>
+        </div>
       </div>
     </div>
-    <div class="chat-item" onclick="openChat('wangsulong')">
-      <img class="chat-avatar" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
-      <div class="chat-info">
-        <div class="chat-name">汪苏泷 ❤️</div>
-      </div>
-    </div>
-    <div class="chat-item" onclick="openChat('bestfriend')">
-      <img class="chat-avatar" src="https://i.meee.com.tw/5RKv94E.jpg" />
-      <div class="chat-info">
-        <div class="chat-name">闺蜜</div>
-      </div>
-    </div>
-    <div class="chat-item" onclick="openChat('danning')">
-      <img class="chat-avatar" src="https://i.meee.com.tw/eHjATvq.jpg" />
-      <div class="chat-info">
-        <div class="chat-name">丹宁姐</div>
-      </div>
-    </div>
-  </div>
-</div>
 
+    <!-- 朋友圈 -->
     <div id="momentPage">
       <div class="moment-top-bar">
         <span class="moment-back" onclick="backMomentToList()">&lt;</span>
@@ -282,6 +314,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
+    <!-- 相冊 -->
     <div id="photoPage">
       <div class="photo-top-bar">
         <span class="photo-back" onclick="closePhotos()">&lt;</span>
@@ -294,7 +327,8 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       <div class="add-photo-btn" onclick="document.getElementById('photoInput').click()">＋</div>
     </div>
 
-      <div id="weatherPage">
+    <!-- 天氣 -->
+    <div id="weatherPage">
       <div class="photo-top-bar" style="background: transparent; border: none;">
         <span class="photo-back" onclick="closeWeather()" style="color: #fff;">&lt;</span>
         <span class="photo-title" style="color: #fff;">天气</span>
@@ -321,7 +355,8 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
-      <div id="weiboPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #f2f2f7; z-index: 150; display: none; flex-direction: column;">
+    <!-- 微博 -->
+    <div id="weiboPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #f2f2f7; z-index: 150; display: none; flex-direction: column;">
       <div style="display: flex; align-items: center; padding: 12px 16px; background: #fff; border-bottom: 1px solid #ddd; z-index: 10;">
         <span style="color: #333; font-size: 16px; cursor: pointer;" onclick="closeWeibo()">&lt; 返回</span>
         <span style="flex: 1; text-align: center; font-weight: bold; font-size: 17px; color: #333;">微博</span>
@@ -349,7 +384,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
             <img class="weibo-ava" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
             <div class="weibo-info">
               <div class="weibo-name">汪苏泷 <span class="weibo-vip">V</span></div>
-              <div class="weibo-time">5小时前 来自 微博网页版</div>
+              <div class="weibo-time">5小时前 来自 iPhone 17 Pro Max</div>
             </div>
           </div>
           <div class="weibo-text">录音棚里待了一整天，副歌终于磨出来了。出来的时候天都黑了，突然很想吃一碗热乎乎的汤面。🍜</div>
@@ -365,7 +400,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
             <img class="weibo-ava" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
             <div class="weibo-info">
               <div class="weibo-name">汪苏泷 <span class="weibo-vip">V</span></div>
-              <div class="weibo-time">昨天 来自 微博视频号</div>
+              <div class="weibo-time">昨天 来自 iPhone 17 Pro Max</div>
             </div>
           </div>
           <div class="weibo-text">新歌的 demo 自己听了好几遍，越听越觉得，这首歌得唱给一个特别的人听。你们猜是谁？🎧</div>
@@ -381,7 +416,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
             <img class="weibo-ava" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
             <div class="weibo-info">
               <div class="weibo-name">汪苏泷 <span class="weibo-vip">V</span></div>
-              <div class="weibo-time">前天 来自 微博视频号</div>
+              <div class="weibo-time">前天 来自 iPhone 17 Pro Max</div>
             </div>
           </div>
           <div class="weibo-text">青岛那三晚的灯海我到现在还没缓过来。谢谢每一个赶来的小泷包，也谢谢那些在寒风里等我下班的人。下次见，一定见。💗</div>
@@ -394,17 +429,19 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
-<div id="postMomentPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #1c1c1e; z-index: 160; display: none; flex-direction: column;">
-  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #2c2c2e;">
-    <span style="color: #fff; font-size: 16px; cursor: pointer;" onclick="cancelMoment()">取消</span>
-    <span style="color: #07c160; font-size: 16px; font-weight: bold; cursor: pointer;" onclick="submitMoment()">发表</span>
-  </div>
-  <div style="padding: 16px;">
-    <textarea id="momentText" placeholder="这一刻的想法..." style="width: 100%; height: 100px; background: transparent; border: none; color: #fff; font-size: 16px; outline: none; resize: none;"></textarea>
-   <div id="momentPreviewGrid" style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;"></div>
-  </div>
-</div>
+    <!-- 朋友圈發布頁 -->
+    <div id="postMomentPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #1c1c1e; z-index: 160; display: none; flex-direction: column;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #2c2c2e;">
+        <span style="color: #fff; font-size: 16px; cursor: pointer;" onclick="cancelMoment()">取消</span>
+        <span style="color: #07c160; font-size: 16px; font-weight: bold; cursor: pointer;" onclick="submitMoment()">发表</span>
+      </div>
+      <div style="padding: 16px;">
+        <textarea id="momentText" placeholder="这一刻的想法..." style="width: 100%; height: 100px; background: transparent; border: none; color: #fff; font-size: 16px; outline: none; resize: none;"></textarea>
+        <div id="momentPreviewGrid" style="display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;"></div>
+      </div>
+    </div>
 
+    <!-- 美團外賣 -->
     <div id="meituanPage" style="width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #f2f2f7; z-index: 160; display: none; flex-direction: column;">
       <div style="display: flex; align-items: center; padding: 12px 16px; background: #ffc300; color: #333;">
         <span style="font-size: 16px; cursor: pointer; font-weight: bold;" onclick="closeMeituan()">&lt; 返回</span>
@@ -430,7 +467,8 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
-<div id="chatPage">
+    <!-- 聊天頁 -->
+    <div id="chatPage">
       <div class="chat-top-bar">
         <span class="back-list" onclick="backWxList()">&lt;</span>
         <div class="chat-title-info">
@@ -493,6 +531,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     document.getElementById("photoPage").style.display = "none";
     document.getElementById("weatherPage").style.display = "none";
     document.getElementById("weiboPage").style.display = "none";
+    document.getElementById("calendarPage").style.display = "none";
   }
   function openContact() {
     hideAllScreens();
@@ -535,86 +574,83 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   }
   function toggleLike(el) { el.classList.toggle("liked"); }
 
-let tempMomentImages = [];
-function postMoment() { document.getElementById("momentInput").click(); }
+  let tempMomentImages = [];
+  function postMoment() { document.getElementById("momentInput").click(); }
 
-function handleMomentImage(files) {
-  if (!files || files.length === 0) return;
-  tempMomentImages = [];
-  const previewGrid = document.getElementById("momentPreviewGrid");
-  previewGrid.innerHTML = "";
-  const fileCount = Math.min(files.length, 9);
-  let loadedCount = 0;
-  for (let i = 0; i < fileCount; i++) {
-    const file = files[i];
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      const img = new Image();
-      img.onload = function() {
-        const canvas = document.createElement("canvas");
-        const ctx = canvas.getContext("2d");
-        const maxW = 400;
-        const scale = maxW / img.width;
-        canvas.width = maxW;
-        canvas.height = img.height * scale;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL("image/jpeg", 0.7);
-        tempMomentImages.push(compressed);
-        const imgEl = document.createElement("img");
-        imgEl.src = compressed;
-        imgEl.style.cssText = "width: 80px; height: 80px; object-fit: cover; border-radius: 4px;";
-        previewGrid.appendChild(imgEl);
-        loadedCount++;
-        if (loadedCount === fileCount) {
-          document.getElementById("momentText").value = "";
-          hideAllScreens();
-          document.getElementById("postMomentPage").style.display = "flex";
-        }
+  function handleMomentImage(files) {
+    if (!files || files.length === 0) return;
+    tempMomentImages = [];
+    const previewGrid = document.getElementById("momentPreviewGrid");
+    previewGrid.innerHTML = "";
+    const fileCount = Math.min(files.length, 9);
+    let loadedCount = 0;
+    for (let i = 0; i < fileCount; i++) {
+      const file = files[i];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          const maxW = 400;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.7);
+          tempMomentImages.push(compressed);
+          const imgEl = document.createElement("img");
+          imgEl.src = compressed;
+          imgEl.style.cssText = "width: 80px; height: 80px; object-fit: cover; border-radius: 4px;";
+          previewGrid.appendChild(imgEl);
+          loadedCount++;
+          if (loadedCount === fileCount) {
+            document.getElementById("momentText").value = "";
+            hideAllScreens();
+            document.getElementById("postMomentPage").style.display = "flex";
+          }
+        };
+        img.src = e.target.result;
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      reader.readAsDataURL(file);
+    }
   }
-}
 
-function cancelMoment() {
-  document.getElementById("postMomentPage").style.display = "none";
-  hideAllScreens();
-  document.getElementById("momentPage").style.display = "flex";
-}
-
-function submitMoment() {
-  let text = document.getElementById("momentText").value.trim();
-  if (!text) text = "分享图片";
-  if (tempMomentImages.length === 0) {
-    alert("请先选择图片哦！");
-    return;
+  function cancelMoment() {
+    document.getElementById("postMomentPage").style.display = "none";
+    hideAllScreens();
+    document.getElementById("momentPage").style.display = "flex";
   }
-  const replies = ["真好看！", "这是在哪呀？", "拍得真棒。", "你怎么这么可爱。", "想你了。", "悄悄存图了。"];
-  const wangComment = Math.random() > 0.5 ? replies[Math.floor(Math.random() * replies.length)] : "";
-  try {
-    let savedMoments = JSON.parse(localStorage.getItem("myMoments") || "[]");
-    savedMoments.unshift({
-      text: text,
-      images: tempMomentImages,
-      time: "刚刚",
-      wangLiked: true,
-      wangComment: wangComment
-    });
-    localStorage.setItem("myMoments", JSON.stringify(savedMoments));
-  } catch (err) { alert("手机内存满了，存不下照片啦！"); }
-  document.getElementById("postMomentPage").style.display = "none";
-  hideAllScreens();
-  document.getElementById("momentPage").style.display = "flex";
-  document.getElementById("momentInput").value = "";
-  renderMoments();
-}
 
-function renderMoments() {
-  const momentList = document.getElementById("momentList");
-  if (!momentList) return;
-  const savedMoments = JSON.parse(localStorage.getItem("myMoments") || "[]");
-  const originalHtml = `
+  function submitMoment() {
+    let text = document.getElementById("momentText").value.trim();
+    if (!text) text = "分享图片";
+    if (tempMomentImages.length === 0) { alert("请先选择图片哦！"); return; }
+    const replies = ["真好看！", "这是在哪呀？", "拍得真棒。", "你怎么这么可爱。", "想你了。", "悄悄存图了。"];
+    const wangComment = Math.random() > 0.5 ? replies[Math.floor(Math.random() * replies.length)] : "";
+    try {
+      let savedMoments = JSON.parse(localStorage.getItem("myMoments") || "[]");
+      savedMoments.unshift({
+        text: text,
+        images: tempMomentImages,
+        time: "刚刚",
+        wangLiked: true,
+        wangComment: wangComment
+      });
+      localStorage.setItem("myMoments", JSON.stringify(savedMoments));
+    } catch (err) { alert("手机内存满了，存不下照片啦！"); }
+    document.getElementById("postMomentPage").style.display = "none";
+    hideAllScreens();
+    document.getElementById("momentPage").style.display = "flex";
+    document.getElementById("momentInput").value = "";
+    renderMoments();
+  }
+
+  function renderMoments() {
+    const momentList = document.getElementById("momentList");
+    if (!momentList) return;
+    const savedMoments = JSON.parse(localStorage.getItem("myMoments") || "[]");
+    const originalHtml = `
       <div class="moment-card">
         <div class="moment-head"><img class="moment-ava" src="${WANG_AVATAR}" /><div class="moment-nick">汪苏泷</div></div>
         <div class="moment-text">录歌到深夜，旋律慢慢成型，希望这首歌可以温暖很多人✨</div>
@@ -634,32 +670,28 @@ function renderMoments() {
         </div>
       </div>
     `;
-  let myMomentsHtml = "";
-  savedMoments.forEach((m, index) => {
-    let imgHtml = '';
-    if (m.images && m.images.length > 0) {
-      imgHtml = `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; max-width: 250px;">`;
-      m.images.forEach(imgSrc => {
-        imgHtml += `<img src="${imgSrc}" style="width: 100%; aspect-ratio: 1; border-radius: 4px; object-fit: cover; cursor: pointer;" onclick="showBigImage('${imgSrc}')" />`;
-      });
-      imgHtml += `</div>`;
-    } else if (m.image) {
-      imgHtml = `<div style="margin: 10px 0;"><img src="${m.image}" style="width: 100%; max-width: 200px; border-radius: 8px; object-fit: cover; cursor: pointer;" onclick="showBigImage('${m.image}')" /></div>`;
-    }
-    let wangInteraction = '';
-    if (m.wangLiked || m.wangComment) {
-      wangInteraction = `<div style="background: #2c2c2e; padding: 6px 10px; border-radius: 4px; margin-top: 8px; font-size: 13px; color: #ccc; line-height: 1.6;">`;
-      if (m.wangLiked) {
-        wangInteraction += `<div><span style="color: #ff6fa0;">❤️</span> 汪苏泷</div>`;
+    let myMomentsHtml = "";
+    savedMoments.forEach((m, index) => {
+      let imgHtml = '';
+      if (m.images && m.images.length > 0) {
+        imgHtml = `<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; max-width: 250px;">`;
+        m.images.forEach(imgSrc => {
+          imgHtml += `<img src="${imgSrc}" style="width: 100%; aspect-ratio: 1; border-radius: 4px; object-fit: cover; cursor: pointer;" onclick="showBigImage('${imgSrc}')" />`;
+        });
+        imgHtml += `</div>`;
+      } else if (m.image) {
+        imgHtml = `<div style="margin: 10px 0;"><img src="${m.image}" style="width: 100%; max-width: 200px; border-radius: 8px; object-fit: cover; cursor: pointer;" onclick="showBigImage('${m.image}')" /></div>`;
       }
-      if (m.wangComment) {
-        wangInteraction += `<div><span style="color: #ff6fa0; font-weight: bold;">汪苏泷：</span>${m.wangComment}</div>`;
+      let wangInteraction = '';
+      if (m.wangLiked || m.wangComment) {
+        wangInteraction = `<div style="background: #2c2c2e; padding: 6px 10px; border-radius: 4px; margin-top: 8px; font-size: 13px; color: #ccc; line-height: 1.6;">`;
+        if (m.wangLiked) wangInteraction += `<div><span style="color: #ff6fa0;">❤️</span> 汪苏泷</div>`;
+        if (m.wangComment) wangInteraction += `<div><span style="color: #ff6fa0; font-weight: bold;">汪苏泷：</span>${m.wangComment}</div>`;
+        wangInteraction += `</div>`;
       }
-      wangInteraction += `</div>`;
-    }
-    const likedClass = m.liked ? "liked" : "";
-    const likeText = m.liked ? "❤️ 已赞" : "👍 点赞";
-   myMomentsHtml += `
+      const likedClass = m.liked ? "liked" : "";
+      const likeText = m.liked ? "❤️ 已赞" : "👍 点赞";
+      myMomentsHtml += `
         <div class="moment-card" style="border: 1px solid #2c2c2e; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
           <div class="moment-head"><img class="moment-ava" src="${MY_AVATAR}" /><div class="moment-nick">我</div></div>
           <div class="moment-text">${m.text}</div>
@@ -668,26 +700,20 @@ function renderMoments() {
           <div class="moment-footer">
             <span class="moment-time">${m.time}</span>
             <div style="display: flex; gap: 16px;">
-              <span class="like-text ${likedClass}" style="font-size: 14px; cursor: pointer;" 
-                onclick="let sm = JSON.parse(localStorage.getItem('myMoments')||'[]'); if(sm[${index}]) { sm[${index}].liked = !sm[${index}].liked; localStorage.setItem('myMoments', JSON.stringify(sm)); renderMoments(); }">
-                ${likeText}
-              </span>
-              <span style="color: #ff4757; font-size: 14px; cursor: pointer; border-left: 1px solid #555; padding-left: 12px;" 
-                onclick="let sm = JSON.parse(localStorage.getItem('myMoments')||'[]'); sm.splice(${index}, 1); localStorage.setItem('myMoments', JSON.stringify(sm)); renderMoments();">
-                删除
-              </span>
+              <span class="like-text ${likedClass}" style="font-size: 14px; cursor: pointer;" onclick="let sm = JSON.parse(localStorage.getItem('myMoments')||'[]'); if(sm[${index}]) { sm[${index}].liked = !sm[${index}].liked; localStorage.setItem('myMoments', JSON.stringify(sm)); renderMoments(); }">${likeText}</span>
+              <span style="color: #ff4757; font-size: 14px; cursor: pointer; border-left: 1px solid #555; padding-left: 12px;" onclick="let sm = JSON.parse(localStorage.getItem('myMoments')||'[]'); sm.splice(${index}, 1); localStorage.setItem('myMoments', JSON.stringify(sm)); renderMoments();">删除</span>
             </div>
           </div>
         </div>
       `;
-  });
-  momentList.innerHTML = myMomentsHtml + originalHtml;
-}
+    });
+    momentList.innerHTML = myMomentsHtml + originalHtml;
+  }
 
-function showBigImage(src) {
-  document.getElementById("viewerImage").src = src;
-  document.getElementById("imageViewer").style.display = "flex";
-}
+  function showBigImage(src) {
+    document.getElementById("viewerImage").src = src;
+    document.getElementById("imageViewer").style.display = "flex";
+  }
 
   function handleFiles(files) {
     const grid = document.getElementById("photoGrid");
@@ -747,212 +773,64 @@ function showBigImage(src) {
     }
   }
 
- const WANG_POOL = {
-  missYou: [
-    "我也想你了呀，一直在心里惦记着呢🥺",
-    "听你这么说，心都软了……我也想你。",
-    "我也很想你宝宝💔等我回来给你做好吃的。",
-    "我也想啊，刚刚还看咱俩聊天记录来着。",
-    "宝宝，我也想你，真想快点忙完去见你。",
-    "我知道啦，有我惦记着你呢，别瞎想。",
-    "想你想你，你都是我第一个想起来的人嘛。",
-    "刚才发呆，脑子里全是你。",
-    "看吧，我就知道你想我了，心有灵犀。"
-  ],
-  loveYou: [
-    "我也爱你，最愛你了💍。",
-    "听到你说爱我，我都快绷不住了，我也超级爱你。",
-    "我也爱你。这话我说得可能没歌词顺，但我是认真的啊。",
-    "爱你这事儿吧，我平时不太挂嘴边，但我心里有数着呢。",
-    "我也爱你，爱到写歌的时候老走神，满脑子都是你。",
-    "好开心啊，我也很爱很爱你，咋整。",
-    "我要变疯狂爱人了。",
-    "这还用说嘛，我整个人都是你的。",
-    "收到表白！心脏扑通扑通的。"
-  ],
-  sick: [
-    "咋生病了呢？吃药了没啊，多喝点温水乖乖等我回来？",
-    "发烧得多难受啊，乖乖躺好，被子盖严实了。",
-    "心疼死我了，头还疼不疼？别硬撑着啊。",
-    "胃痛就别乱吃东西了，喝点温温的水行不行？",
-    "一直咳嗽多遭罪啊，好好休息，我陪着你呢。",
-    "不舒服就跟我说啊，我一直都在呢。",
-    "一定得好好照顾自己，看你难受我心里刺挠。",
-    "有没有好一点？要不要我过去陪你？",
-    "你这生病了，我在这边工作都心不在焉的。"
-  ],
-  soft: [
-    "今天时间过得贼快，一闲下来第一个就想到你。",
-    "想说什么就说呗，我慢慢看，慢慢回你。",
-    "其实有一堆碎碎念想跟你讲，一时又不知道从哪说起。",
-    "只要是你发的，我都认认真真看呢。",
-    "有你在跟我聊天，感觉整个屋子的氛围都变温柔了。",
-    "今天工作虽然累，但看到你发的表情包就笑出声了。",
-    "你说，我是不是被你下蛊了？怎么老想着你。",
-    "不管多晚，只要你发消息，我肯定秒回。"
-  ],
-  casual: [
-    "哈哈，是吗？那还挺有意思的啊。",
-    "哈哈哈哈哈哈哈笑死我了。",
-    "我这会儿瞎琢磨旋律呢，时不时就想起你一下。",
-    "暂时没啥事，陪你唠一会儿呗。",
-    "听起来挺逗的，接着说呀。",
-    "好想你呀寶寶。",
-    "你一天天哪来这么多好玩的事儿？",
-    "绝了，宝宝你太可爱了。",
-    "好家伙，原来还能这样。"
-  ],
-  sweetShort: [
-    "宝宝～", "嗯呐，我在呢。", "收到啦。", "好呀好呀。",
-    "老婆～", "想你啦。", "乖乖的呀。", "亲亲😘", "抱抱。",
-    "别太累了哦。", "我一直在呢。", "听你的。", "你最好啦。"
-  ],
-  callMe: [
-    "哎！哥哥在呢，怎么啦宝宝？",
-    "叫老公干嘛呀？（暗爽）",
-    "突然连名带姓地叫我，我有点慌，我是不是做错啥了？",
-    "汪苏泷在呢，你的专属汪苏泷。",
-    "哥哥这会儿在忙呢，但看到你叫我还是得秒回啊。",
-    "叫这么好听，是不是有事求我呀？",
-    "听见啦听见啦，宝宝再叫一声呗。",
-    "这一声老公叫得我心都化了。"
-  ],
-  morning: [
-    "早安宝宝，醒啦？", "早上好呀，今天也得开开心心的啊。",
-    "早～看到你消息啦。", "早，今天记得好好吃早饭啊。",
-    "早啊，昨晚梦到你了。", "今天天气不错，记得多穿点。"
-  ],
-  night: [
-    "晚安宝宝，早点休息呀。", "晚安，做个好梦啊。",
-    "不早啦，快去睡觉吧。", "快睡吧，别熬夜了，我明天再找你。",
-    "闭上眼睛，我给你唱歌哄你睡。", "晚安，梦里见哦。"
-  ],
-  sad: [
-    "咋了宝宝，不开心吗？", "我在呢，有啥事跟我说。",
-    "别难过好不好？", "看你心情不好，我心里也堵得慌。",
-    "你可以有哭的权利，我也为你保留哭的权利。",
-    "谁惹我宝貝不開心啦。", "过来，给你个大大的拥抱。",
-    "不开心的话，我给你转点钱去买买买好不好？"
-  ],
-  schoolTired: [
-    "辛苦啦宝宝，再坚持一下呗，我给你加油。",
-    "读书很累对不对？放学带你去买蛋糕吃啊。",
-    "知道你今天上课好辛苦，乖乖熬到放学吧。",
-    "再撑一会儿，等放学咱们去吃甜甜的蛋糕。",
-    "辛苦啦，你已经很棒啦。",
-    "功课多也别逼自己太紧，累了就歇一歇呗。",
-    "多吃点面少吃点亏，别把自己累坏了。",
-    "打工人/学生党太不容易了，摸摸头。"
-  ],
-  angryCold: [
-    "哎呀对不起宝宝，我不想让你觉得我冷淡，是我不好🥺",
-    "别不开心啦，我错啦，不要生我气嘛。",
-    "我一直都很在意你的😭😭。",
-    "是我太坏啦，原谅我好不好？我好好陪你聊天。",
-    "别生气啦宝宝，我真不想冷落你。",
-    "对不起呀，我会热情一点，不会再让你有这种感觉了。",
-    "刚才真在忙，没顾上看手机，别气啦好不好？？",
-    "我给你唱首歌赔罪行不行？"
-  ],
-  heJealous: [
-    "刚听你说那个，我心里咋有点酸酸的呢。",
-    "我会有点在意啦。",
-    "你……会不会更喜欢别人啊？",
-    "好吧，我有一点点吃醋咯。",
-    "行吧，那你去跟他聊吧（撇嘴）。",
-    "我不开心了，你得哄哄我。"
-  ],
-  userJealous: [
-    "吃醋啦？那我以后离别人远点，就跟你近，行吧？",
-    "别酸别酸，我心里就你一个呀。",
-    "哎呀，你这是在乎我，我知道的呢。",
-    "你看你，吃醋都这么可爱。",
-    "别瞎想啊，除了你还能有谁。",
-    "我发誓，我只喜欢你一个。"
-  ],
-  reconcile: [
-    "别生我气好不好？", "我不想跟你冷战啊。",
-    "咱们好好说行不行？", "我错啦，不要不理我嘛。",
-    "别别扭了，我给你唱歌好不好？"
-  ],
-  concert: [
-    "等这轮忙完，给你留最好的位置，不用隔着灯海啦。",
-    "罗曼城再热闹，也比不上你在台下看我那一眼啊。",
-    "演唱会结束我就去找你，不走流程了。",
-    "今天彩排，看到台下的空座位，就在想你要是坐在那就好了。",
-    "如果距离是唯一的问题的话，那么距离就不是问题。",
-    "下面这首歌，送给我的专属小泷包。"
-  ],
-  newSong: [
-    "写完了第一个给你听，你说不好听我就改。",
-    "这首歌其实是想着你写的，你听听像不像啊。",
-    "卡住了，你帮我听一下呗，就一下，不好听也不许走。（委屈巴巴）",
-    "录音棚里待了一天，现在满脑子都是副歌，还有你。",
-    "我叫汪苏泷，我最在乎专辑和演唱会，还有你。",
-    "今天录了一段绝美的和声，等你来验收。"
-  ],
-  proactive: [
-    "在干嘛呢？", "刚录完音，好累啊，想你了。",
-    "今天天气好好，要是能跟你出去逛逛就好了。",
-    "怎么不理我呀？是不是在忙？", "偷偷告诉你，我在看咱们的聊天记录。",
-    "吃饭了没？没吃的话快去吃点。", "刚看到一个好玩的梗，想分享给你。",
-    "宝宝，我准备去洗澡啦。", "今晚想听什么歌？我给你唱。"
-  ]
-};
+  const WANG_POOL = {
+    missYou: ["我也想你了呀，一直在心里惦记着呢🥺","听你这么说，心都软了……我也想你。","我也很想你宝宝💔等我回来给你做好吃的。","我也想啊，刚刚还看咱俩聊天记录来着。","宝宝，我也想你，真想快点忙完去见你。","我知道啦，有我惦记着你呢，别瞎想。","想你想你，你都是我第一个想起来的人嘛。","刚才发呆，脑子里全是你。","看吧，我就知道你想我了，心有灵犀。"],
+    loveYou: ["我也爱你，最愛你了💍。","听到你说爱我，我都快绷不住了，我也超级爱你。","我也爱你。这话我说得可能没歌词顺，但我是认真的啊。","爱你这事儿吧，我平时不太挂嘴边，但我心里有数着呢。","我也爱你，爱到写歌的时候老走神，满脑子都是你。","好开心啊，我也很爱很爱你，咋整。","我要变疯狂爱人了。","这还用说嘛，我整个人都是你的。","收到表白！心脏扑通扑通的。"],
+    sick: ["咋生病了呢？吃药了没啊，多喝点温水乖乖等我回来？","发烧得多难受啊，乖乖躺好，被子盖严实了。","心疼死我了，头还疼不疼？别硬撑着啊。","胃痛就别乱吃东西了，喝点温温的水行不行？","一直咳嗽多遭罪啊，好好休息，我陪着你呢。","不舒服就跟我说啊，我一直都在呢。","一定得好好照顾自己，看你难受我心里刺挠。","有没有好一点？要不要我过去陪你？","你这生病了，我在这边工作都心不在焉的。"],
+    soft: ["今天时间过得贼快，一闲下来第一个就想到你。","想说什么就说呗，我慢慢看，慢慢回你。","其实有一堆碎碎念想跟你讲，一时又不知道从哪说起。","只要是你发的，我都认认真真看呢。","有你在跟我聊天，感觉整个屋子的氛围都变温柔了。","今天工作虽然累，但看到你发的表情包就笑出声了。","你说，我是不是被你下蛊了？怎么老想着你。","不管多晚，只要你发消息，我肯定秒回。"],
+    casual: ["哈哈，是吗？那还挺有意思的啊。","哈哈哈哈哈哈哈笑死我了。","我这会儿瞎琢磨旋律呢，时不时就想起你一下。","暂时没啥事，陪你唠一会儿呗。","听起来挺逗的，接着说呀。","好想你呀寶寶。","你一天天哪来这么多好玩的事儿？","绝了，宝宝你太可爱了。","好家伙，原来还能这样。"],
+    sweetShort: ["宝宝～","嗯呐，我在呢。","收到啦。","好呀好呀。","老婆～","想你啦。","乖乖的呀。","亲亲😘","抱抱。","别太累了哦。","我一直在呢。","听你的。","你最好啦。"],
+    callMe: ["哎！哥哥在呢，怎么啦宝宝？","叫老公干嘛呀？（暗爽）","突然连名带姓地叫我，我有点慌，我是不是做错啥了？","汪苏泷在呢，你的专属汪苏泷。","哥哥这会儿在忙呢，但看到你叫我还是得秒回啊。","叫这么好听，是不是有事求我呀？","听见啦听见啦，宝宝再叫一声呗。","这一声老公叫得我心都化了。"],
+    morning: ["早安宝宝，醒啦？","早上好呀，今天也得开开心心的啊。","早～看到你消息啦。","早，今天记得好好吃早饭啊。","早啊，昨晚梦到你了。","今天天气不错，记得多穿点。"],
+    night: ["晚安宝宝，早点休息呀。","晚安，做个好梦啊。","不早啦，快去睡觉吧。","快睡吧，别熬夜了，我明天再找你。","闭上眼睛，我给你唱歌哄你睡。","晚安，梦里见哦。"],
+    sad: ["咋了宝宝，不开心吗？","我在呢，有啥事跟我说。","别难过好不好？","看你心情不好，我心里也堵得慌。","你可以有哭的权利，我也为你保留哭的权利。","谁惹我宝貝不開心啦。","过来，给你个大大的拥抱。","不开心的话，我给你转点钱去买买买好不好？"],
+    schoolTired: ["辛苦啦宝宝，再坚持一下呗，我给你加油。","读书很累对不对？放学带你去买蛋糕吃啊。","知道你今天上课好辛苦，乖乖熬到放学吧。","再撑一会儿，等放学咱们去吃甜甜的蛋糕。","辛苦啦，你已经很棒啦。","功课多也别逼自己太紧，累了就歇一歇呗。","多吃点面少吃点亏，别把自己累坏了。","打工人/学生党太不容易了，摸摸头。"],
+    angryCold: ["哎呀对不起宝宝，我不想让你觉得我冷淡，是我不好🥺","别不开心啦，我错啦，不要生我气嘛。","我一直都很在意你的😭😭。","是我太坏啦，原谅我好不好？我好好陪你聊天。","别生气啦宝宝，我真不想冷落你。","对不起呀，我会热情一点，不会再让你有这种感觉了。","刚才真在忙，没顾上看手机，别气啦好不好？？","我给你唱首歌赔罪行不行？"],
+    heJealous: ["刚听你说那个，我心里咋有点酸酸的呢。","我会有点在意啦。","你……会不会更喜欢别人啊？","好吧，我有一点点吃醋咯。","行吧，那你去跟他聊吧（撇嘴）。","我不开心了，你得哄哄我。"],
+    userJealous: ["吃醋啦？那我以后离别人远点，就跟你近，行吧？","别酸别酸，我心里就你一个呀。","哎呀，你这是在乎我，我知道的呢。","你看你，吃醋都这么可爱。","别瞎想啊，除了你还能有谁。","我发誓，我只喜欢你一个。"],
+    reconcile: ["别生我气好不好？","我不想跟你冷战啊。","咱们好好说行不行？","我错啦，不要不理我嘛。","别别扭了，我给你唱歌好不好？"],
+    concert: ["等这轮忙完，给你留最好的位置，不用隔着灯海啦。","罗曼城再热闹，也比不上你在台下看我那一眼啊。","演唱会结束我就去找你，不走流程了。","今天彩排，看到台下的空座位，就在想你要是坐在那就好了。","如果距离是唯一的问题的话，那么距离就不是问题。","下面这首歌，送给我的专属小泷包。"],
+    newSong: ["写完了第一个给你听，你说不好听我就改。","这首歌其实是想着你写的，你听听像不像啊。","卡住了，你帮我听一下呗，就一下，不好听也不许走。（委屈巴巴）","录音棚里待了一天，现在满脑子都是副歌，还有你。","我叫汪苏泷，我最在乎专辑和演唱会，还有你。","今天录了一段绝美的和声，等你来验收。"],
+    proactive: ["在干嘛呢？","刚录完音，好累啊，想你了。","今天天气好好，要是能跟你出去逛逛就好了。","怎么不理我呀？是不是在忙？","偷偷告诉你，我在看咱们的聊天记录。","吃饭了没？没吃的话快去吃点。","刚看到一个好玩的梗，想分享给你。","宝宝，我准备去洗澡啦。","今晚想听什么歌？我给你唱。"]
+  };
 
   const FRIEND_POOL = ["哦？是吗？接着说！", "哈哈，听起来还挺好玩的。", "明白，有时候就是这样。", "没关系，慢慢来。", "那你现在怎么样？", "哇，这样吗？", "我也觉得是这样。"];
   const DANNING_POOL = ["嗯，了解。", "他也有好好调整状态。", "不用太担心。", "有情况我会跟你说的。", "等他忙完就能有空一点了。"];
 
-function getRandomReply(uid, userText) {
-  if (uid === "wangsulong") {
-    const text = userText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()！？。，]/g, "").toLowerCase();
-    if (text.includes("难过") || text.includes("不开心") || text.includes("委屈") || text.includes("伤心") || text.includes("哭")) {
-      return [
-        "怎么啦宝宝？谁惹你不高兴了？",
-        "别难过，我一直在呢。",
-        "你可以有哭的权利，我也为你保留哭的权利。",
-        "抱抱，不哭了啊。",
-        "遇到什么烦心事了？跟我说说。"
-      ][Math.floor(Math.random() * 5)];
+  function getRandomReply(uid, userText) {
+    if (uid === "wangsulong") {
+      const text = userText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()！？。，]/g, "").toLowerCase();
+      if (text.includes("难过") || text.includes("不开心") || text.includes("委屈") || text.includes("伤心") || text.includes("哭")) {
+        return ["怎么啦宝宝？谁惹你不高兴了？","别难过，我一直在呢。","你可以有哭的权利，我也为你保留哭的权利。","抱抱，不哭了啊。","遇到什么烦心事了？跟我说说。"][Math.floor(Math.random() * 5)];
+      }
+      if (text.includes("老公") || text.includes("哥哥") || text === "汪苏泷" || text.includes("苏泷哥")) return WANG_POOL.callMe[Math.floor(Math.random() * WANG_POOL.callMe.length)];
+      if (text.includes("回来") || text.includes("到家") || text.includes("下班") || text.includes("多久")) {
+        return ["刚下飞机，马上就到家啦！有没有想我？","还在录音棚呢，不过快了，忙完这一段就飞奔回去见你。","大概还要半个小时吧，你要是困了就先睡，我回去轻一点。","怎么，才分开一会就想我啦？这就往回走。","路上啦路上啦，给你带了你最爱吃的那家夜宵！"][Math.floor(Math.random() * 5)];
+      }
+      if (text.includes("洗澡")) return "去吧去吧，洗完记得擦干头发，别感冒了。";
+      if (text.includes("失眠") || text.includes("睡不着") || text.includes("熬夜")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
+      if (text.includes("无聊")) return "无聊啦？那我陪你聊天，或者给你唱首歌？";
+      if (text.includes("帥") || text.includes("好看")) return "那当然，也不看看是谁男朋友。";
+      if (text.includes("病") || text.includes("不舒服") || text.includes("痛") || text.includes("喉嚨") || text.includes("感冒")) return WANG_POOL.sick[Math.floor(Math.random() * WANG_POOL.sick.length)];
+      if (text.includes("生气") || text.includes("不理我") || text.includes("敷衍")) return WANG_POOL.angryCold[Math.floor(Math.random() * WANG_POOL.angryCold.length)];
+      if (text.includes("累") || text.includes("加班") || text.includes("好困") || text.includes("上课")) return WANG_POOL.schoolTired[Math.floor(Math.random() * WANG_POOL.schoolTired.length)];
+      if (text.includes("演唱会") || text.includes("罗曼城") || text.includes("星星")) return WANG_POOL.concert[Math.floor(Math.random() * WANG_POOL.concert.length)];
+      if (text.includes("新歌") || text.includes("写歌") || text.includes("录音") || text.includes("唱歌")) return WANG_POOL.newSong[Math.floor(Math.random() * WANG_POOL.newSong.length)];
+      if (text.includes("吃醋") || text.includes("别人") || text.includes("女生")) return WANG_POOL.heJealous[Math.floor(Math.random() * WANG_POOL.heJealous.length)];
+      if (text.includes("亲") || text.includes("抱") || text.includes("贴贴")) return WANG_POOL.sweetShort[Math.floor(Math.random() * WANG_POOL.sweetShort.length)];
+      if (text.includes("爱你") || text.includes("喜欢")) return WANG_POOL.loveYou[Math.floor(Math.random() * WANG_POOL.loveYou.length)];
+      if (text.includes("想你") || text.includes("想见你")) return WANG_POOL.missYou[Math.floor(Math.random() * WANG_POOL.missYou.length)];
+      if (text.includes("早")) return WANG_POOL.morning[Math.floor(Math.random() * WANG_POOL.morning.length)];
+      if (text.includes("晚") || text.includes("睡")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
+      const randomChatter = ["你说得对。","我在听呢，你接着说。","原来是这么回事。","哈哈哈哈你真逗。","换做是我我也这么觉得。","只要你在，我就开心。",...WANG_POOL.soft, ...WANG_POOL.casual, ...WANG_POOL.sweetShort];
+      return randomChatter[Math.floor(Math.random() * randomChatter.length)];
+    } else if (uid === "bestfriend") {
+      return FRIEND_POOL[Math.floor(Math.random() * FRIEND_POOL.length)];
+    } else if (uid === "danning") {
+      return DANNING_POOL[Math.floor(Math.random() * DANNING_POOL.length)];
     }
-    if (text.includes("老公") || text.includes("哥哥") || text === "汪苏泷" || text.includes("苏泷哥")) return WANG_POOL.callMe[Math.floor(Math.random() * WANG_POOL.callMe.length)];
-    if (text.includes("回来") || text.includes("到家") || text.includes("下班") || text.includes("多久")) {
-      return [
-        "刚下飞机，马上就到家啦！有没有想我？",
-        "还在录音棚呢，不过快了，忙完这一段就飞奔回去见你。",
-        "大概还要半个小时吧，你要是困了就先睡，我回去轻一点。",
-        "怎么，才分开一会就想我啦？这就往回走。",
-        "路上啦路上啦，给你带了你最爱吃的那家夜宵！"
-      ][Math.floor(Math.random() * 5)];
-    }
-    if (text.includes("洗澡")) return "去吧去吧，洗完记得擦干头发，别感冒了。";
-    if (text.includes("失眠") || text.includes("睡不着") || text.includes("熬夜")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
-    if (text.includes("无聊")) return "无聊啦？那我陪你聊天，或者给你唱首歌？";
-    if (text.includes("帥") || text.includes("好看")) return "那当然，也不看看是谁男朋友。";
-    if (text.includes("病") || text.includes("不舒服") || text.includes("痛") || text.includes("喉嚨") || text.includes("感冒")) return WANG_POOL.sick[Math.floor(Math.random() * WANG_POOL.sick.length)];
-    if (text.includes("生气") || text.includes("不理我") || text.includes("敷衍")) return WANG_POOL.angryCold[Math.floor(Math.random() * WANG_POOL.angryCold.length)];
-    if (text.includes("累") || text.includes("加班") || text.includes("好困") || text.includes("上课")) return WANG_POOL.schoolTired[Math.floor(Math.random() * WANG_POOL.schoolTired.length)];
-    if (text.includes("演唱会") || text.includes("罗曼城") || text.includes("星星")) return WANG_POOL.concert[Math.floor(Math.random() * WANG_POOL.concert.length)];
-    if (text.includes("新歌") || text.includes("写歌") || text.includes("录音") || text.includes("唱歌")) return WANG_POOL.newSong[Math.floor(Math.random() * WANG_POOL.newSong.length)];
-    if (text.includes("吃醋") || text.includes("别人") || text.includes("女生")) return WANG_POOL.heJealous[Math.floor(Math.random() * WANG_POOL.heJealous.length)];
-    if (text.includes("亲") || text.includes("抱") || text.includes("贴贴")) return WANG_POOL.sweetShort[Math.floor(Math.random() * WANG_POOL.sweetShort.length)];
-    if (text.includes("爱你") || text.includes("喜欢")) return WANG_POOL.loveYou[Math.floor(Math.random() * WANG_POOL.loveYou.length)];
-    if (text.includes("想你") || text.includes("想见你")) return WANG_POOL.missYou[Math.floor(Math.random() * WANG_POOL.missYou.length)];
-    if (text.includes("早")) return WANG_POOL.morning[Math.floor(Math.random() * WANG_POOL.morning.length)];
-    if (text.includes("晚") || text.includes("睡")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
-    const randomChatter = [
-      "你说得对。", "我在听呢，你接着说。", "原来是这么回事。",
-      "哈哈哈哈你真逗。", "换做是我我也这么觉得。", "只要你在，我就开心。",
-      ...WANG_POOL.soft, ...WANG_POOL.casual, ...WANG_POOL.sweetShort
-    ];
-    return randomChatter[Math.floor(Math.random() * randomChatter.length)];
-  } else if (uid === "bestfriend") {
-    return FRIEND_POOL[Math.floor(Math.random() * FRIEND_POOL.length)];
-  } else if (uid === "danning") {
-    return DANNING_POOL[Math.floor(Math.random() * DANNING_POOL.length)];
+    return "在呢。";
   }
-  return "在呢。";
-}
 
   function openChat(uid){
     currentChatId = uid;
@@ -972,7 +850,7 @@ function getRandomReply(uid, userText) {
     else addMsg("other", "他挺忙，我會幫你好好看著。", avatarSrc);
   }
 
-function addMsg(type, text, ava) {
+  function addMsg(type, text, ava) {
     const box = document.getElementById("chatBox");
     const div = document.createElement("div");
     if (type === "transfer") {
@@ -989,65 +867,58 @@ function addMsg(type, text, ava) {
     box.scrollTop = box.scrollHeight;
   }
 
-function addTyping() {
-  const box = document.getElementById("chatBox");
-  const div = document.createElement("div");
-  div.className = "msg other";
-  div.innerHTML = `<img class="msg-avatar" src="${WANG_AVATAR}"><div class="typing-indicator"><span></span><span></span><span></span></div>`;
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  return div;
-}
-
-const sendBtn = document.getElementById("sendBtn");
-const chatInput = document.getElementById("chatInput");
-sendBtn.onclick = sendMsg;
-chatInput.onkeydown = e => {if(e.key==="Enter") sendMsg();};
-
-function sendMsg() {
-  const txt = chatInput.value.trim();
-  if (!txt) return;
-  chatInput.value = "";
-  addMsg("me", txt, MY_AVATAR);
-  if (currentChatId === "wangsulong") {
-    document.getElementById("wangPreview").innerText = txt;
+  function addTyping() {
+    const box = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg other";
+    div.innerHTML = `<img class="msg-avatar" src="${WANG_AVATAR}"><div class="typing-indicator"><span></span><span></span><span></span></div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
   }
-  if (currentChatId === "wangsulong" && (txt.includes("难过") || txt.includes("不开心") || txt.includes("委屈") || txt.includes("哭"))) {
+
+  const sendBtn = document.getElementById("sendBtn");
+  const chatInput = document.getElementById("chatInput");
+  sendBtn.onclick = sendMsg;
+  chatInput.onkeydown = e => {if(e.key==="Enter") sendMsg();};
+
+  function sendMsg() {
+    const txt = chatInput.value.trim();
+    if (!txt) return;
+    chatInput.value = "";
+    addMsg("me", txt, MY_AVATAR);
+    if (currentChatId === "wangsulong") {
+      document.getElementById("wangPreview").innerText = txt;
+    }
+    if (currentChatId === "wangsulong" && (txt.includes("难过") || txt.includes("不开心") || txt.includes("委屈") || txt.includes("哭"))) {
+      const typingEl = addTyping();
+      setTimeout(() => {
+        typingEl.remove();
+        const sadReplies = ["怎么啦宝宝？谁惹你不高兴了？","别难过，我一直在呢。","你可以有哭的权利，我也为你保留哭的权利。","抱抱，不哭了啊。","遇到什么烦心事了？跟我说说。","别难受了，我看着心里都堵得慌。"];
+        const reply = sadReplies[Math.floor(Math.random() * sadReplies.length)];
+        addMsg("other", reply, WANG_AVATAR);
+        document.getElementById("wangPreview").innerText = reply;
+        startProactiveMessage();
+      }, 1000);
+      return;
+    }
+    if (currentChatId === "wangsulong" && (txt.includes("饿") || txt.includes("没钱"))) {
+      addMsg("other", "怎么又饿了？给你转了点，拿去买点好吃的。", WANG_AVATAR);
+      addMsg("transfer", "微信转账 520.00 元", WANG_AVATAR);
+      return;
+    }
     const typingEl = addTyping();
     setTimeout(() => {
       typingEl.remove();
-      const sadReplies = [
-        "怎么啦宝宝？谁惹你不高兴了？",
-        "别难过，我一直在呢。",
-        "你可以有哭的权利，我也为你保留哭的权利。",
-        "抱抱，不哭了啊。",
-        "遇到什么烦心事了？跟我说说。",
-        "别难受了，我看着心里都堵得慌。"
-      ];
-      const reply = sadReplies[Math.floor(Math.random() * sadReplies.length)];
-      addMsg("other", reply, WANG_AVATAR);
-      document.getElementById("wangPreview").innerText = reply;
+      let replyAva = (currentChatId === "wangsulong") ? WANG_AVATAR : (currentChatId === "bestfriend" ? FRIEND_AVATAR : DANNING_AVATAR);
+      const replyText = getRandomReply(currentChatId, txt);
+      addMsg("other", replyText, replyAva);
+      if (currentChatId === "wangsulong") {
+        document.getElementById("wangPreview").innerText = replyText;
+      }
       startProactiveMessage();
-    }, 1000);
-    return;
+    }, 1200 + Math.random() * 1000);
   }
-  if (currentChatId === "wangsulong" && (txt.includes("饿") || txt.includes("没钱"))) {
-    addMsg("other", "怎么又饿了？给你转了点，拿去买点好吃的。", WANG_AVATAR);
-    addMsg("transfer", "微信转账 520.00 元", WANG_AVATAR);
-    return;
-  }
-  const typingEl = addTyping();
-  setTimeout(() => {
-    typingEl.remove();
-    let replyAva = (currentChatId === "wangsulong") ? WANG_AVATAR : (currentChatId === "bestfriend" ? FRIEND_AVATAR : DANNING_AVATAR);
-    const replyText = getRandomReply(currentChatId, txt);
-    addMsg("other", replyText, replyAva);
-    if (currentChatId === "wangsulong") {
-      document.getElementById("wangPreview").innerText = replyText;
-    }
-    startProactiveMessage();
-  }, 1200 + Math.random() * 1000);
-}
 
   let proactiveTimer;
   function startProactiveMessage() {
@@ -1113,12 +984,12 @@ function sendMsg() {
   loadPhotos();
   renderMoments();
 
-function showToast(text) {
-  const toast = document.getElementById("toast");
-  toast.innerText = text;
-  toast.style.display = "block";
-  setTimeout(() => { toast.style.display = "none"; }, 2000);
-}
+  function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.innerText = text;
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.display = "none"; }, 2000);
+  }
 
   function openMeituan() { 
     hideAllScreens(); 
@@ -1130,24 +1001,51 @@ function showToast(text) {
     document.getElementById("homeScreen").style.display = "flex"; 
   }
 
-function buyFood(price, name, btn) {
-  if (btn) {
-    btn.innerText = "已代付✅";
-    btn.style.background = "#ccc";
-    btn.style.color = "#666";
-  }
-  let balanceEl = document.getElementById("walletBalance");
-  if (balanceEl) balanceEl.innerText = "5200";
-  setTimeout(() => {
-    document.getElementById("meituanPage").style.display = "none";
-    document.getElementById("homeScreen").style.display = "flex";
+  function buyFood(price, name, btn) {
     if (btn) {
-      btn.innerText = "点这个";
-      btn.style.background = "#ffc300";
-      btn.style.color = "#333";
+      btn.innerText = "已代付✅";
+      btn.style.background = "#ccc";
+      btn.style.color = "#666";
     }
-  }, 1000);
-}
+    let balanceEl = document.getElementById("walletBalance");
+    if (balanceEl) balanceEl.innerText = "5200";
+    setTimeout(() => {
+      document.getElementById("meituanPage").style.display = "none";
+      document.getElementById("homeScreen").style.display = "flex";
+      if (btn) {
+        btn.innerText = "点这个";
+        btn.style.background = "#ffc300";
+        btn.style.color = "#333";
+      }
+    }, 1000);
+  }
+
+  function openCalendar() {
+    hideAllScreens();
+    document.getElementById("calendarPage").style.display = "flex";
+    renderCalendar();
+  }
+  function closeCalendar() {
+    document.getElementById("calendarPage").style.display = "none";
+    document.getElementById("homeScreen").style.display = "flex";
+  }
+  function renderCalendar() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const today = now.getDate();
+    document.getElementById("calMonth").innerText = `${year}年${month + 1}月`;
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysEl = document.getElementById("calDays");
+    daysEl.innerHTML = "";
+    for (let i = 0; i < firstDay; i++) {
+      daysEl.innerHTML += `<div class="other"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      daysEl.innerHTML += `<div class="${d === today ? 'today' : ''}">${d}</div>`;
+    }
+  }
 </script>
 <!-- 全屏看图页面 -->
 <div id="imageViewer" onclick="this.style.display='none'" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; justify-content: center; align-items: center;">
