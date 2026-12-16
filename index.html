@@ -151,6 +151,13 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .cal-add-box { display: flex; gap: 8px; padding: 0 16px 16px; }
 #calInput { flex: 1; padding: 10px; border: 1px solid #444; border-radius: 10px; background: #2c2c2e; color: #fff; outline: none; font-size: 14px; }
 #calAddBtn { padding: 10px 16px; border: none; background: #ff6fa0; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; }
+/* 锁屏通知卡片 */
+.lock-notif { position: absolute; left: 16px; right: 16px; bottom: 120px; background: rgba(44,44,46,0.88); backdrop-filter: blur(10px); border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.lock-notif-icon { width: 38px; height: 38px; border-radius: 9px; background: #07c160; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
+.lock-notif-text { flex: 1; overflow: hidden; }
+.lock-notif-name { font-size: 13px; font-weight: 600; color: #fff; }
+.lock-notif-msg { font-size: 12px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.lock-notif-time { font-size: 11px; color: #888; flex-shrink: 0; }
 </style>
 </head>
 <body>
@@ -168,6 +175,15 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="date" id="lockDate"></div>
         <div class="title" id="lockTimeText">--:--</div>
         <div class="sub" id="lockTip"></div>
+      </div>
+            <!-- 锁屏通知 -->
+      <div class="lock-notif" onclick="goWechatFromLock()">
+        <div class="lock-notif-icon">💬</div>
+        <div class="lock-notif-text">
+          <div class="lock-notif-name">微信 · 汪苏泷</div>
+          <div class="lock-notif-msg" id="lockNotifMsg">刚忙完一小段，有空吗？</div>
+        </div>
+        <div class="lock-notif-time">刚刚</div>
       </div>
       <div class="slide-tip">上滑解锁</div>
     </div>
@@ -254,7 +270,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
           <img class="chat-avatar" src="https://i.meee.com.tw/JmBdaRZ.jpg" width="54" height="54" style="width:54px !important; height:54px !important; object-fit:cover !important;" />
           <div class="chat-info">
             <div class="chat-name">汪苏泷</div>
-            <div class="chat-preview" id="wangPreview">刚忙完一小段，有空吗？</div>
+            <div class="chat-preview" id="wangPreview">想我了嗎宝宝？</div>
           </div>
           <span class="chat-time" id="wxTime1">--:--</span>
         </div>
@@ -512,6 +528,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     const t1 = document.getElementById("wxTime1"), t2 = document.getElementById("wxTime2");
     if(t1) t1.innerText = timeStr;
     if(t2) t2.innerText = timeStr;
+    if (new Date().getMinutes() === 0) updateLockTip();
   }
   updateAllTime();
   setInterval(updateAllTime, 1000);
@@ -524,8 +541,18 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     { sub: "好多小事，想慢慢讲给你听。" },
     { sub: "无论几点，我都会回你。" }
   ];
-  document.getElementById("lockTip").innerText = lockSentenceList[Math.floor(Math.random() * lockSentenceList.length)].sub;
-
+   function updateLockTip() {
+    const h = new Date().getHours();
+    let pool;
+    if (h >= 5 && h < 9) pool = ["早安，今天也要好好吃饭哦。", "醒了吗？外面天亮了，我在想你。", "早上好，睡得好不好？"];
+    else if (h >= 9 && h < 12) pool = ["上午好呀，别太忙忘了喝水。", "今天也要加油哦，我在呢。", "工作学习累了吧？歇一歇。"];
+    else if (h >= 12 && h < 14) pool = ["中午了，记得吃饭。", "午饭吃了没？别饿着。", "午休一下，下午才有精神。"];
+    else if (h >= 14 && h < 18) pool = ["下午好，困不困？", "今天过得怎么样？", "下午也辛苦啦。", "我给你留了首歌，晚点听。"];
+    else if (h >= 18 && h < 23) pool = ["晚上好，今天累坏了吧。", "风很安静，我在想你。", "忙完就早点歇着。", "愿你今晚卸下所有疲惫。", "好多小事，想慢慢讲给你听。"];
+    else pool = ["这么晚还没睡呀？", "熬夜对皮肤不好哦，快去睡。", "晚安，梦里见。", "快睡吧宝宝。"];
+    document.getElementById("lockTip").innerText = pool[Math.floor(Math.random() * pool.length)];
+  }
+  updateLockTip();
   let currentChatId = "";
   let passwordInput = "";
   const correctPassword = "0917";
@@ -812,7 +839,14 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   const DANNING_POOL = ["嗯，了解。", "他也有好好调整状态。", "不用太担心。", "有情况我会跟你说的。", "等他忙完就能有空一点了。"];
 
   function getRandomReply(uid, userText) {
-    if (uid === "wangsulong") {
+    if (uid === "wangsulong") {      if (text.includes("吃了") || text.includes("食咗") || text.includes("食饱") || text.includes("吃完")) {
+        return [
+          "吃了就好，吃的什么呀？有没有好好吃饱？",
+          "乖乖吃饱了没？别饿着，吃饱了才有力气想我。",
+          "吃完歇一会儿再动，别马上躺下。",
+          "真棒，那我放心了。晚上早点休息哦。"
+        ][Math.floor(Math.random() * 4)];
+      }
       const text = userText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()！？。，]/g, "").toLowerCase();
       if (text.includes("难过") || text.includes("不开心") || text.includes("委屈") || text.includes("伤心") || text.includes("哭")) {
         return ["怎么啦宝宝？谁惹你不高兴了？","别难过，我一直在呢。","你可以有哭的权利，我也为你保留哭的权利。","抱抱，不哭了啊。","遇到什么烦心事了？跟我说说。"][Math.floor(Math.random() * 5)];
@@ -836,7 +870,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       if (text.includes("想你") || text.includes("想见你")) return WANG_POOL.missYou[Math.floor(Math.random() * WANG_POOL.missYou.length)];
       if (text.includes("早")) return WANG_POOL.morning[Math.floor(Math.random() * WANG_POOL.morning.length)];
       if (text.includes("晚") || text.includes("睡")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
-      const randomChatter = ["你说得对。","我在听呢，你接着说。","原来是这么回事。","哈哈哈哈你真逗。","换做是我我也这么觉得。","只要你在，我就开心。",...WANG_POOL.soft, ...WANG_POOL.casual, ...WANG_POOL.sweetShort];
+      const randomChatter = ["想你。","你接着说。","我愛你。","鳴鳴嗚🥺🥺🥺。","乖乖。","只要你在，我就开心。",...WANG_POOL.soft, ...WANG_POOL.casual, ...WANG_POOL.sweetShort];
       return randomChatter[Math.floor(Math.random() * randomChatter.length)];
     } else if (uid === "bestfriend") {
       return FRIEND_POOL[Math.floor(Math.random() * FRIEND_POOL.length)];
@@ -858,8 +892,11 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     else{ name = "丹宁姐"; desc = "忙碌"; avatarSrc = DANNING_AVATAR; }
     document.getElementById("chatTitleName").innerText = name;
     document.getElementById("chatTitleDesc").innerText = desc;
-    let latestMsg = document.getElementById("wangPreview").innerText;
-    if (uid === "wangsulong") addMsg("other", latestMsg, avatarSrc);
+       if (uid === "wangsulong") {
+    const latestMsg = getLockNotifText();
+    document.getElementById("wangPreview").innerText = latestMsg;
+    addMsg("other", latestMsg, avatarSrc);
+    }
     else if (uid === "bestfriend") addMsg("other", "龟龟我又分手了😭", avatarSrc);
     else addMsg("other", "他挺忙，我會幫你好好看著。", avatarSrc);
   }
@@ -934,19 +971,34 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     }, 1200 + Math.random() * 1000);
   }
 
-  let proactiveTimer;
+   let proactiveTimer;
+  let lastProactiveMsg = "";
   function startProactiveMessage() {
     if(proactiveTimer) clearTimeout(proactiveTimer);
-    const delay = 10000 + Math.random() * 10000; 
+    const delay = 25000 + Math.random() * 35000; // 25～60 秒
     proactiveTimer = setTimeout(() => {
-      const msg = WANG_POOL.proactive[Math.floor(Math.random() * WANG_POOL.proactive.length)];
+      const h = new Date().getHours();
+      let pool;
+      if (h >= 6 && h < 10) pool = ["早啊，醒了吗？", "刚起来就看到手机，想先跟你说早安。"];
+      else if (h >= 10 && h < 14) pool = ["吃饭了没？别饿着。", "刚看到一个好玩的梗，想分享给你。", "在干嘛呢？"];
+      else if (h >= 14 && h < 18) pool = ["下午好困啊，你在忙啥？", "刚录完一段，歇会儿就想你了。", "今天天气怎么样？"];
+      else if (h >= 18 && h < 23) pool = ["晚饭吃了没？", "刚忙完，终于能歇一会儿了，想你了。", "今天累不累呀？"];
+      else pool = ["这么晚还不睡？快去休息。", "别熬夜了，乖乖睡觉。", "我在呢，想聊两句吗？"];
+
+      let msg = pool[Math.floor(Math.random() * pool.length)];
+      // 避免跟上一次重复
+      if (msg === lastProactiveMsg && pool.length > 1) {
+        msg = pool[(pool.indexOf(msg) + 1) % pool.length];
+      }
+      lastProactiveMsg = msg;
+
       document.getElementById("wangPreview").innerText = msg;
       if (currentChatId === "wangsulong") {
         addMsg("other", msg, WANG_AVATAR);
       }
     }, delay);
   }
-  startProactiveMessage(); 
+  startProactiveMessage();
 
   const lockScreen = document.getElementById("lockScreen");
   const passScreen = document.getElementById("passScreen");
@@ -984,10 +1036,17 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   });
   document.getElementById("delKey").onclick = ()=>{ passwordInput = passwordInput.slice(0,-1); updateDots(); };
   function updateDots(){ dots.forEach((d,i)=>{ d.classList.toggle("filled", i < passwordInput.length); }) }
-  function checkPass(){
-    if(passwordInput === correctPassword){
-      passScreen.style.display = "none"; homeScreen.style.display = "flex";
-    }else{
+   function checkPass() {
+    if (passwordInput === correctPassword) {
+      passScreen.style.display = "none";
+      if (pendingGoChat) {
+        pendingGoChat = false;
+        homeScreen.style.display = "none";
+        openChat("wangsulong");
+      } else {
+        homeScreen.style.display = "flex";
+      }
+    } else {
       if (navigator.vibrate) { navigator.vibrate([100, 50, 100]); }
       const dotWrap = document.getElementById("dotWrap"); dotWrap.classList.add("pass-shake"); 
       passTip.innerText = "密码不对，再想想～";
@@ -1137,6 +1196,30 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     renderCalendarNotes();
     renderCalendar();
   }
+    let pendingGoChat = false;
+  
+  function goWechatFromLock() {
+    pendingGoChat = true;
+    unlockToPass();
+  }
+  
+   // 鎖屏通知按時間更新
+  function getLockNotifText() {
+    const h = new Date().getHours();
+    if (h >= 0 && h < 7) return "睡着啦，晚点再聊，别吵醒我～";
+    if (h >= 7 && h < 10) return "早啊，醒了吗？今天也要好好吃饭哦。";
+    if (h >= 10 && h < 14) return "吃饭了没？别饿着。";
+    if (h >= 14 && h < 18) return "下午好困啊，你在忙啥？";
+    if (h >= 18 && h < 23) return "晚饭吃了没？刚忙完就想你了。";
+    return "这么晚还不睡？快去休息。";
+  }
+  
+  function syncLockNotif() {
+    const el = document.getElementById("lockNotifMsg");
+    if (el) el.innerText = getLockNotifText();
+  }
+  syncLockNotif();
+  setInterval(syncLockNotif, 2000);
 </script>
 <!-- 全屏看图页面 -->
 <div id="imageViewer" onclick="this.style.display='none'" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; justify-content: center; align-items: center;">
