@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -151,6 +151,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .cal-add-box { display: flex; gap: 8px; padding: 0 16px 16px; }
 #calInput { flex: 1; padding: 10px; border: 1px solid #444; border-radius: 10px; background: #2c2c2e; color: #fff; outline: none; font-size: 14px; }
 #calAddBtn { padding: 10px 16px; border: none; background: #ff6fa0; color: #fff; border-radius: 10px; cursor: pointer; font-size: 14px; }
+
 /* 锁屏通知卡片 */
 .lock-notif { position: absolute; left: 16px; right: 16px; bottom: 120px; background: rgba(44,44,46,0.88); backdrop-filter: blur(10px); border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
 .lock-notif-icon { width: 38px; height: 38px; border-radius: 9px; background: #07c160; display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
@@ -158,6 +159,8 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .lock-notif-name { font-size: 13px; font-weight: 600; color: #fff; }
 .lock-notif-msg { font-size: 12px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .lock-notif-time { font-size: 11px; color: #888; flex-shrink: 0; }
+.lock-notif-msg .voice-bar { background: #3a3a3c; }
+
 /* QQ音樂頁 */
 #qqMusicPage { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: linear-gradient(180deg, #1c1c1e 0%, #2a2a2c 100%); z-index: 160; display: none; flex-direction: column; color: #fff; }
 .qq-top-bar { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #2c2c2e; }
@@ -170,6 +173,12 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .qq-lyric { font-size: 14px; color: #ff6fa0; text-align: center; min-height: 40px; line-height: 1.6; margin-bottom: 20px; padding: 0 10px; }
 .qq-audio { width: 100%; margin-bottom: 14px; }
 .qq-tip { font-size: 12px; color: #888; text-align: center; }
+
+/* 語音條樣式 */
+.voice-bar { display: inline-flex; align-items: center; gap: 6px; background: #3a3a3c; padding: 4px 8px; border-radius: 10px; color: #fff; font-size: 12px; }
+.voice-bar .voice-icon { font-size: 14px; }
+.voice-bar.playing .voice-icon { animation: voicePulse 0.8s infinite; }
+@keyframes voicePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
 </style>
 </head>
 <body>
@@ -180,6 +189,9 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     <span>📶 🔋</span>
   </div>
 
+  <!-- 純語音播放器（用 audio） -->
+  <audio id="voicePlayer" style="display:none;"></audio>
+
   <div class="screen">
     <!-- 鎖屏 -->
     <div id="lockScreen">
@@ -188,7 +200,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="title" id="lockTimeText">--:--</div>
         <div class="sub" id="lockTip"></div>
       </div>
-            <!-- 锁屏通知 -->
+      <!-- 锁屏通知 -->
       <div class="lock-notif" onclick="goWechatFromLock()">
         <div class="lock-notif-icon">💬</div>
         <div class="lock-notif-text">
@@ -216,7 +228,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       <div class="pass-tip" id="passTip"></div>
     </div>
 
-       <!-- 日曆頁 -->
+    <!-- 日曆頁 -->
     <div id="calendarPage">
       <div class="cal-top-bar">
         <span class="cal-back" onclick="closeCalendar()">&lt;</span>
@@ -228,12 +240,10 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div>
       </div>
       <div class="cal-days" id="calDays"></div>
-
       <div class="cal-events">
         <div class="cal-event-title" id="calEventTitle">今天的记录</div>
         <div id="calEventList"></div>
       </div>
-
       <div class="cal-add-box">
         <input id="calInput" placeholder="写点什么..." />
         <button id="calAddBtn" onclick="addCalendarNote()">记录</button>
@@ -250,7 +260,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="app-item" onclick="openCalendar()"><div class="app-icon calendar">📅</div><div class="app-name">日历</div></div>
         <div class="app-item"><div class="app-icon phone">📞</div><div class="app-name">通话</div></div>
         <div class="app-item"><div class="app-icon files">📁</div><div class="app-name">文件</div></div>
-       <div class="app-item" onclick="openQQMusic()"><div class="app-icon qqmusic">🎵</div><div class="app-name">QQ音乐</div></div>
+        <div class="app-item" onclick="openQQMusic()"><div class="app-icon qqmusic">🎵</div><div class="app-name">QQ音乐</div></div>
         <div class="app-item"><div class="app-icon snapchat">👻</div><div class="app-name">Snapchat</div></div>
         <div class="app-item"><div class="app-icon xianyu">🐟</div><div class="app-name">闲鱼</div></div>
         <div class="app-item" onclick="openMeituan()"><div class="app-icon meituanwaimai">🐰</div><div class="app-name">美团外卖</div></div>
@@ -508,6 +518,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         </div>
       </div>
     </div>
+
     <!-- QQ音樂頁 -->
     <div id="qqMusicPage">
       <div class="qq-top-bar">
@@ -520,12 +531,14 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="qq-song">汪蘇泷 - 给你的歌</div>
         <div class="qq-singer">他留给你的 20 秒</div>
         <div class="qq-lyric" id="qqLyric">点击播放，听他唱给你听～</div>
-       <audio id="qqAudio" class="qq-audio" controls preload="auto" playsinline>
-<source src="https://files.catbox.moe/c76n99.mov">
-</audio>
-        <div class="qq-tip">如果播唔到，记得将 Google Drive 个 mp3 设成「任何人知道链接即可查看」</div>
+        <audio id="qqAudio" class="qq-audio" controls preload="auto" playsinline>
+          <source src="https://files.catbox.moe/c76n99.mov" type="audio/mp4">
+          <source src="https://files.catbox.moe/c76n99.mov">
+        </audio>
+        <div class="qq-tip">点击播放，听他唱给你听～</div>
       </div>
     </div>
+
     <!-- 聊天頁 -->
     <div id="chatPage">
       <div class="chat-top-bar">
@@ -570,7 +583,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     { sub: "好多小事，想慢慢讲给你听。" },
     { sub: "无论几点，我都会回你。" }
   ];
-   function updateLockTip() {
+  function updateLockTip() {
     const h = new Date().getHours();
     let pool;
     if (h >= 5 && h < 9) pool = ["早安，今天也要好好吃饭哦。", "醒了吗？外面天亮了，我在想你。", "早上好，睡得好不好？"];
@@ -582,6 +595,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     document.getElementById("lockTip").innerText = pool[Math.floor(Math.random() * pool.length)];
   }
   updateLockTip();
+
   let currentChatId = "";
   let passwordInput = "";
   const correctPassword = "0917";
@@ -590,6 +604,18 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   const WANG_AVATAR = "https://i.meee.com.tw/JmBdaRZ.jpg";
   const FRIEND_AVATAR = "https://i.meee.com.tw/5RKv94E.jpg";
   const DANNING_AVATAR = "https://i.meee.com.tw/eHjATvq.jpg";
+
+  const VOICE_GENERAL = "https://files.catbox.moe/atap9h.mov";
+  const VOICE_SLEEP = "https://files.catbox.moe/ardbhu.mov";
+
+  let lockNotifIsVoice = false;
+  let lockNotifVoiceUrl = "";
+
+  function getVoicePoolByHour() {
+    const h = new Date().getHours();
+    if (h >= 21 || h < 6) return [VOICE_SLEEP, VOICE_GENERAL];
+    return [VOICE_GENERAL];
+  }
 
   function hideAllScreens() {
     document.getElementById("qqMusicPage").style.display = "none";
@@ -604,10 +630,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     document.getElementById("weiboPage").style.display = "none";
     document.getElementById("calendarPage").style.display = "none";
   }
-  function openContact() {
-    hideAllScreens();
-    document.getElementById("contactPage").style.display = "flex";
-  }
+  function openContact() { hideAllScreens(); document.getElementById("contactPage").style.display = "flex"; }
   function openPhotos() { hideAllScreens(); document.getElementById("photoPage").style.display = "flex"; }
   function closePhotos() { hideAllScreens(); document.getElementById("homeScreen").style.display = "flex"; }
   function openWeather() { hideAllScreens(); document.getElementById("weatherPage").style.display = "flex"; }
@@ -868,142 +891,53 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   const FRIEND_POOL = ["哦？是吗？接着说！", "哈哈，听起来还挺好玩的。", "明白，有时候就是这样。", "没关系，慢慢来。", "那你现在怎么样？", "哇，这样吗？", "我也觉得是这样。"];
   const DANNING_POOL = ["嗯，了解。", "他也有好好调整状态。", "不用太担心。", "有情况我会跟你说的。", "等他忙完就能有空一点了。"];
 
-   function getRandomReply(uid, userText) {
+  function getRandomReply(uid, userText) {
     if (uid === "wangsulong") {
       const text = userText.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()！？。，]/g, "").toLowerCase();
-      
-      // 1a. 饿了/想吃
       if (text.includes("饿") || text.includes("肚饿") || text.includes("想吃")) {
-        return [
-          "饿了就快去吃呀宝宝，别饿坏肚子，我会心疼的。",
-          "肚子饿啦？想吃啥，我给你点外卖。",
-          "快去吃点东西，别硬撑着，乖。",
-          "想吃什么呀？我看看能不能给你变出来。",
-          "饿了要马上吃，不许饿着自己听到没。"
-        ][Math.floor(Math.random() * 5)];
+        return ["饿了就快去吃呀宝宝，别饿坏肚子，我会心疼的。","肚子饿啦？想吃啥，我给你点外卖。","快去吃点东西，别硬撑着，乖。","想吃什么呀？我看看能不能给你变出来。","饿了要马上吃，不许饿着自己听到没。"][Math.floor(Math.random() * 5)];
       }
-      
-      // 1b. 吃了/吃饱
       if (text.includes("吃了") || text.includes("吃过") || text.includes("吃饱") || text.includes("吃饭") || text.includes("外卖")) {
-        return [
-          "吃了就好，吃的什么呀？有没有好好吃饱？",
-          "乖乖吃饱了没？别饿着，吃饱了才有力气想我。",
-          "吃完歇一会儿再动，别马上躺下。",
-          "真棒，那我放心了。晚上早点休息哦。"
-        ][Math.floor(Math.random() * 4)];
+        return ["吃了就好，吃的什么呀？有没有好好吃饱？","乖乖吃饱了没？别饿着，吃饱了才有力气想我。","吃完歇一会儿再动，别马上躺下。","真棒，那我放心了。晚上早点休息哦。"][Math.floor(Math.random() * 4)];
       }
-      
-      // 2. 不开心/难过
       if (text.includes("难过") || text.includes("不开心") || text.includes("委屈") || text.includes("伤心") || text.includes("哭") || text.includes("难受") || text.includes("心累")) {
-        return [
-          "怎么啦宝宝？谁惹你不高兴了？",
-          "别难过，我一直在呢。",
-          "你可以有哭的权利，我也为你保留哭的权利。",
-          "抱抱，不哭了啊。",
-          "遇到什么烦心事了？跟我说说。",
-          "别难受了，我看着心里都堵得慌。",
-          "乖，有我在呢，天塌下来我顶着。"
-        ][Math.floor(Math.random() * 7)];
+        return ["怎么啦宝宝？谁惹你不高兴了？","别难过，我一直在呢。","你可以有哭的权利，我也为你保留哭的权利。","抱抱，不哭了啊。","遇到什么烦心事了？跟我说说。","别难受了，我看着心里都堵得慌。","乖，有我在呢，天塌下来我顶着。"][Math.floor(Math.random() * 7)];
       }
-      
-      // 3. 称呼
       if (text.includes("老公") || text.includes("哥哥") || text.includes("苏泷") || text.includes("宝贝") || text.includes("亲爱的")) {
         return WANG_POOL.callMe[Math.floor(Math.random() * WANG_POOL.callMe.length)];
       }
-      
-      // 4. 回来/下班
       if (text.includes("回来") || text.includes("到家") || text.includes("下班") || text.includes("多久") || text.includes("忙完")) {
-        return [
-          "刚下飞机，马上就到家啦！有没有想我？",
-          "还在录音棚呢，不过快了，忙完这一段就飞奔回去见你。",
-          "大概还要半个小时吧，你要是困了就先睡，我回去轻一点。",
-          "怎么，才分开一会就想我啦？这就往回走。",
-          "路上啦路上啦，给你带了你最爱吃的那家夜宵！"
-        ][Math.floor(Math.random() * 5)];
+        return ["刚下飞机，马上就到家啦！有没有想我？","还在录音棚呢，不过快了，忙完这一段就飞奔回去见你。","大概还要半个小时吧，你要是困了就先睡，我回去轻一点。","怎么，才分开一会就想我啦？这就往回走。","路上啦路上啦，给你带了你最爱吃的那家夜宵！"][Math.floor(Math.random() * 5)];
       }
-      
-      // 5. 日常
       if (text.includes("洗澡")) return "去吧去吧，洗完记得擦干头发，别感冒了。";
       if (text.includes("失眠") || text.includes("睡不着") || text.includes("熬夜")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
       if (text.includes("无聊") || text.includes("闷")) return "无聊啦？那我陪你聊天，或者给你唱首歌？";
       if (text.includes("帅") || text.includes("好看")) return "那当然，也不看看是谁男朋友。";
-      
-      // 新增 4. 问在干嘛
       if (text.includes("在干嘛") || text.includes("做什么") || text.includes("忙什么") || text.includes("在忙吗") || text.includes("干嘛呢")) {
-        return [
-          "刚录完音，歇会儿就想你了。",
-          "在写歌呢，不过脑子里全是你。",
-          "没干嘛，就在等你的消息啊。",
-          "刚忙完一点事，现在有空陪你啦。",
-          "在想你啊，还能干嘛。",
-          "在发呆呢，结果你就发消息过来了。"
-        ][Math.floor(Math.random() * 6)];
+        return ["刚录完音，歇会儿就想你了。","在写歌呢，不过脑子里全是你。","没干嘛，就在等你的消息啊。","刚忙完一点事，现在有空陪你啦。","在想你啊，还能干嘛。","在发呆呢，结果你就发消息过来了。"][Math.floor(Math.random() * 6)];
       }
-      
-      // 新增 5. 夸他/表白
       if (text.includes("最帅") || text.includes("好棒") || text.includes("厉害") || text.includes("喜欢你唱") || text.includes("你的歌") || text.includes("好听")) {
-        return [
-          "谢谢宝宝夸奖，不过我只想唱给你听。",
-          "你这么说我会骄傲的。",
-          "你喜欢就好，那我以后多唱给你听。",
-          "被你夸得都不好意思了。",
-          "那必须的，也不看看我是谁的男朋友。",
-          "有你这句话，我写歌都有劲了。"
-        ][Math.floor(Math.random() * 6)];
+        return ["谢谢宝宝夸奖，不过我只想唱给你听。","你这么说我会骄傲的。","你喜欢就好，那我以后多唱给你听。","被你夸得都不好意思了。","那必须的，也不看看我是谁的男朋友。","有你这句话，我写歌都有劲了。"][Math.floor(Math.random() * 6)];
       }
-      
-      // 新增 6. 夜晚/失眠陪聊
       if (text.includes("陪我") || text.includes("聊会儿") || text.includes("聊一会") || text.includes("陪聊")) {
-        return [
-          "好，我陪你，想聊什么？",
-          "睡不着啊？那我给你唱首歌哄你睡。",
-          "别怕，我在呢，陪你到睡着。",
-          "我在呢，慢慢说，今晚时间都给你。",
-          "陪你呀，不管多晚我都陪你。"
-        ][Math.floor(Math.random() * 5)];
+        return ["好，我陪你，想聊什么？","睡不着啊？那我给你唱首歌哄你睡。","别怕，我在呢，陪你到睡着。","我在呢，慢慢说，今晚时间都给你。","陪你呀，不管多晚我都陪你。"][Math.floor(Math.random() * 5)];
       }
-      
-      // 6. 生病
       if (text.includes("病") || text.includes("不舒服") || text.includes("痛") || text.includes("喉咙") || text.includes("感冒") || text.includes("发烧") || text.includes("头疼")) return WANG_POOL.sick[Math.floor(Math.random() * WANG_POOL.sick.length)];
-      
-      // 7. 生气/冷战
       if (text.includes("生气") || text.includes("不理我") || text.includes("敷衍") || text.includes("冷淡")) return WANG_POOL.angryCold[Math.floor(Math.random() * WANG_POOL.angryCold.length)];
-      
-      // 8. 累/上课/上班
       if (text.includes("累") || text.includes("加班") || text.includes("好困") || text.includes("上课") || text.includes("上班") || text.includes("考试") || text.includes("写作业")) return WANG_POOL.schoolTired[Math.floor(Math.random() * WANG_POOL.schoolTired.length)];
-      
-      // 9. 演唱会/音乐
       if (text.includes("演唱会") || text.includes("罗曼城") || text.includes("星星") || text.includes("巡演") || text.includes("门票")) return WANG_POOL.concert[Math.floor(Math.random() * WANG_POOL.concert.length)];
       if (text.includes("新歌") || text.includes("写歌") || text.includes("录音") || text.includes("唱歌") || text.includes("专辑")) return WANG_POOL.newSong[Math.floor(Math.random() * WANG_POOL.newSong.length)];
-      
-      // 10. 吃醋
       if (text.includes("吃醋") || text.includes("别人") || text.includes("女生") || text.includes("其他")) return WANG_POOL.heJealous[Math.floor(Math.random() * WANG_POOL.heJealous.length)];
-      
-      // 11. 亲密
       if (text.includes("亲") || text.includes("抱") || text.includes("贴贴")) return WANG_POOL.sweetShort[Math.floor(Math.random() * WANG_POOL.sweetShort.length)];
       if (text.includes("爱你") || text.includes("喜欢")) return WANG_POOL.loveYou[Math.floor(Math.random() * WANG_POOL.loveYou.length)];
       if (text.includes("想你") || text.includes("想见你") || text.includes("挂念")) return WANG_POOL.missYou[Math.floor(Math.random() * WANG_POOL.missYou.length)];
-      
-      // 12. 早晚
       if (text.includes("早") || text.includes("早安")) return WANG_POOL.morning[Math.floor(Math.random() * WANG_POOL.morning.length)];
       if (text.includes("晚") || text.includes("睡") || text.includes("晚安")) return WANG_POOL.night[Math.floor(Math.random() * WANG_POOL.night.length)];
-      
-      // 13. 打招呼
       if (text.includes("在吗") || text.includes("在不在") || text.includes("hello") || text.includes("hi") || text === "喂") {
-        return [
-          "在呢在呢，怎么啦宝宝？",
-          "我在呀，一直在等你消息呢。",
-          "嗯？叫我干嘛呀～",
-          "在的，刚忙完就看到你啦。",
-          "我在呢，想我了吗？"
-        ][Math.floor(Math.random() * 5)];
+        return ["在呢在呢，怎么啦宝宝？","我在呀，一直在等你消息呢。","嗯？叫我干嘛呀～","在的，刚忙完就看到你啦。","我在呢，想我了吗？"][Math.floor(Math.random() * 5)];
       }
-      
-      // 14. 谢谢/对不起
       if (text.includes("谢谢") || text.includes("感谢")) return ["跟我还客气啥呀。", "傻瓜，跟我不用说谢谢。", "你开心就好啦。"][Math.floor(Math.random() * 3)];
       if (text.includes("对不起") || text.includes("抱歉") || text.includes("sorry")) return ["没事啦，我早就不气了。", "傻瓜，我怎么会真的生你气。", "道歉接受啦，过来给我抱一下。"][Math.floor(Math.random() * 3)];
-      
-      // 15. 默认甜/日常
       const randomChatter = [
         "想你。", "你接着说。", "我爱你。", "呜呜呜🥺🥺🥺。", "乖乖。", "只要你在，我就开心。",
         "今天过得怎么样呀？", "有没有好好照顾自己？", "我刚刚还在想你呢。", "宝宝今天真可爱。",
@@ -1031,10 +965,16 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     else{ name = "丹宁姐"; desc = "忙碌"; avatarSrc = DANNING_AVATAR; }
     document.getElementById("chatTitleName").innerText = name;
     document.getElementById("chatTitleDesc").innerText = desc;
-       if (uid === "wangsulong") {
-    const latestMsg = getLockNotifText();
-    document.getElementById("wangPreview").innerText = latestMsg;
-    addMsg("other", latestMsg, avatarSrc);
+    if (uid === "wangsulong") {
+      if (lockNotifIsVoice && lockNotifVoiceUrl) {
+        const latestMsg = "语音消息 · 点击播放";
+        document.getElementById("wangPreview").innerText = latestMsg;
+        addVoiceMsgInChat(lockNotifVoiceUrl);
+      } else {
+        const latestMsg = getLockNotifText();
+        document.getElementById("wangPreview").innerText = latestMsg;
+        addMsg("other", latestMsg, avatarSrc);
+      }
     }
     else if (uid === "bestfriend") addMsg("other", "龟龟我又分手了😭", avatarSrc);
     else addMsg("other", "他挺忙，我會幫你好好看著。", avatarSrc);
@@ -1055,6 +995,34 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     }
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
+  }
+
+  function addVoiceMsgInChat(url) {
+    const box = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "msg other";
+    div.innerHTML = `<img class="msg-avatar" src="${WANG_AVATAR}">
+      <div class="msg-bubble voice-bubble" style="background:#3a3a3c; display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="playChatVoice('${url}', this)">
+        <span style="font-size:16px;">🔊</span>
+        <span style="font-size:14px;">语音消息</span>
+      </div>`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function playChatVoice(url, el) {
+    const player = document.getElementById("voicePlayer");
+    if (!player) return;
+    if (player.src === url && !player.paused) {
+      player.pause();
+      el.style.opacity = "1";
+      return;
+    }
+    player.src = url;
+    player.currentTime = 0;
+    player.play().catch(() => {});
+    el.style.opacity = "0.6";
+    player.onended = () => { el.style.opacity = "1"; };
   }
 
   function addTyping() {
@@ -1110,11 +1078,11 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     }, 1200 + Math.random() * 1000);
   }
 
-   let proactiveTimer;
+  let proactiveTimer;
   let lastProactiveMsg = "";
   function startProactiveMessage() {
     if(proactiveTimer) clearTimeout(proactiveTimer);
-    const delay = 25000 + Math.random() * 35000; // 25～60 秒
+    const delay = 25000 + Math.random() * 35000;
     proactiveTimer = setTimeout(() => {
       const h = new Date().getHours();
       let pool;
@@ -1125,7 +1093,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       else pool = ["这么晚还不睡？快去休息。", "别熬夜了，乖乖睡觉。", "我在呢，想聊两句吗？"];
 
       let msg = pool[Math.floor(Math.random() * pool.length)];
-      // 避免跟上一次重复
       if (msg === lastProactiveMsg && pool.length > 1) {
         msg = pool[(pool.indexOf(msg) + 1) % pool.length];
       }
@@ -1175,16 +1142,15 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   });
   document.getElementById("delKey").onclick = ()=>{ passwordInput = passwordInput.slice(0,-1); updateDots(); };
   function updateDots(){ dots.forEach((d,i)=>{ d.classList.toggle("filled", i < passwordInput.length); }) }
-   function checkPass() {
+  let pendingGoChat = false;
+  function checkPass() {
     if (passwordInput === correctPassword) {
       passScreen.style.display = "none";
-      if (pendingGoChat) {
-        pendingGoChat = false;
-        homeScreen.style.display = "none";
-        openChat("wangsulong");
-      } else {
-        homeScreen.style.display = "flex";
-      }
+      pendingGoChat = false;
+      homeScreen.style.display = "none";
+      hideAllScreens();
+      document.getElementById("wechatList").style.display = "none";
+      openChat("wangsulong");
     } else {
       if (navigator.vibrate) { navigator.vibrate([100, 50, 100]); }
       const dotWrap = document.getElementById("dotWrap"); dotWrap.classList.add("pass-shake"); 
@@ -1232,8 +1198,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     }, 1000);
   }
 
-   let selectedCalDate = "";
-  
+  let selectedCalDate = "";
   function openCalendar() {
     hideAllScreens();
     document.getElementById("calendarPage").style.display = "flex";
@@ -1245,37 +1210,24 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     renderCalendar();
     renderCalendarNotes();
   }
-  
   function closeCalendar() {
     document.getElementById("calendarPage").style.display = "none";
     document.getElementById("homeScreen").style.display = "flex";
   }
-  
-  function getCalendarNotes() {
-    return JSON.parse(localStorage.getItem("myCalendarNotes") || "{}");
-  }
-  
-  function saveCalendarNotes(data) {
-    localStorage.setItem("myCalendarNotes", JSON.stringify(data));
-  }
-  
+  function getCalendarNotes() { return JSON.parse(localStorage.getItem("myCalendarNotes") || "{}"); }
+  function saveCalendarNotes(data) { localStorage.setItem("myCalendarNotes", JSON.stringify(data)); }
   function renderCalendar() {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth();
     const today = now.getDate();
     document.getElementById("calMonth").innerText = `${year}年${month + 1}月`;
-    
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const daysEl = document.getElementById("calDays");
     const notes = getCalendarNotes();
     daysEl.innerHTML = "";
-    
-    for (let i = 0; i < firstDay; i++) {
-      daysEl.innerHTML += `<div class="other"></div>`;
-    }
-    
+    for (let i = 0; i < firstDay; i++) daysEl.innerHTML += `<div class="other"></div>`;
     for (let d = 1; d <= daysInMonth; d++) {
       const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const isToday = d === today;
@@ -1284,26 +1236,14 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       daysEl.innerHTML += `<div class="${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''} ${hasNote ? 'has-note' : ''}" onclick="selectCalDate('${dateStr}')">${d}</div>`;
     }
   }
-  
-  function selectCalDate(dateStr) {
-    selectedCalDate = dateStr;
-    renderCalendar();
-    renderCalendarNotes();
-  }
-  
+  function selectCalDate(dateStr) { selectedCalDate = dateStr; renderCalendar(); renderCalendarNotes(); }
   function renderCalendarNotes() {
     const notes = getCalendarNotes();
     const list = notes[selectedCalDate] || [];
     const titleEl = document.getElementById("calEventTitle");
     const listEl = document.getElementById("calEventList");
-    
     titleEl.innerText = `${selectedCalDate} 的记录`;
-    
-    if (list.length === 0) {
-      listEl.innerHTML = `<div class="cal-event" style="color:#888;">这天还没有记录哦～</div>`;
-      return;
-    }
-    
+    if (list.length === 0) { listEl.innerHTML = `<div class="cal-event" style="color:#888;">这天还没有记录哦～</div>`; return; }
     listEl.innerHTML = "";
     list.forEach((note, idx) => {
       const div = document.createElement("div");
@@ -1312,7 +1252,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       listEl.appendChild(div);
     });
   }
-  
   function addCalendarNote() {
     const input = document.getElementById("calInput");
     const text = input.value.trim();
@@ -1325,7 +1264,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     renderCalendarNotes();
     renderCalendar();
   }
-  
   function deleteCalendarNote(idx) {
     const notes = getCalendarNotes();
     if (!notes[selectedCalDate]) return;
@@ -1335,14 +1273,12 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     renderCalendarNotes();
     renderCalendar();
   }
-    let pendingGoChat = false;
-  
+
   function goWechatFromLock() {
     pendingGoChat = true;
     unlockToPass();
   }
-  
-   // 鎖屏通知按時間更新
+
   function getLockNotifText() {
     const h = new Date().getHours();
     if (h >= 0 && h < 7) return "睡着啦，晚点再聊，别吵醒我～";
@@ -1352,21 +1288,30 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     if (h >= 18 && h < 23) return "晚饭吃了没？刚忙完就想你了。";
     return "这么晚还不睡？快去休息。";
   }
-  
+
   function syncLockNotif() {
     const el = document.getElementById("lockNotifMsg");
-    if (el) el.innerText = getLockNotifText();
+    if (!el) return;
+    const h = new Date().getHours();
+    const isNight = (h >= 21 || h < 6);
+    if (Math.random() < 0.7) {
+      lockNotifIsVoice = true;
+      lockNotifVoiceUrl = isNight ? VOICE_SLEEP : VOICE_GENERAL;
+      el.innerHTML = `<span class="voice-bar"><span class="voice-icon">🔊</span><span>语音消息 · 点击查看</span></span>`;
+    } else {
+      lockNotifIsVoice = false;
+      lockNotifVoiceUrl = "";
+      el.innerText = getLockNotifText();
+    }
   }
   syncLockNotif();
-  setInterval(syncLockNotif, 2000);
+
   function openQQMusic() {
-  hideAllScreens();
-  document.getElementById("qqMusicPage").style.display = "flex";
-  const audio = document.getElementById("qqAudio");
-  if (audio) {
-    audio.load();
+    hideAllScreens();
+    document.getElementById("qqMusicPage").style.display = "flex";
+    const audio = document.getElementById("qqAudio");
+    if (audio) audio.load();
   }
-}
   function closeQQMusic() {
     const audio = document.getElementById("qqAudio");
     if (audio) audio.pause();
