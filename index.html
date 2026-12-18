@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
@@ -174,6 +174,35 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 .qq-audio { width: 100%; margin-bottom: 14px; }
 .qq-tip { font-size: 12px; color: #888; text-align: center; }
 
+/* 通話撥號盤 */
+#phonePage { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: #fff; z-index: 170; display: none; flex-direction: column; color: #111; }
+.dial-top { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid #eee; }
+.dial-back { color: #ff6fa0; font-size: 16px; cursor: pointer; }
+.dial-title { flex: 1; text-align: center; font-weight: 600; font-size: 17px; }
+.dial-number { text-align: center; font-size: 28px; min-height: 40px; padding: 12px 10px; color: #111; letter-spacing: 2px; }
+.dial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 24px; justify-items: center; }
+.dial-key { width: 78px; height: 78px; border-radius: 50%; background: #f7f7f7; border: 1px solid #eee; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; color: #111; cursor: pointer; user-select: none; }
+.dial-key span { font-size: 10px; color: #666; margin-top: 2px; letter-spacing: 1px; }
+.dial-key:active { background: #e9e9e9; }
+.dial-call-row { display: flex; justify-content: center; align-items: center; gap: 30px; margin-top: 20px; }
+.dial-call-btn { width: 76px; height: 76px; border-radius: 50%; background: #4cd964; display: grid; place-items: center; font-size: 30px; color: #fff; cursor: pointer; box-shadow: 0 4px 12px rgba(76,217,100,0.4); }
+.dial-del-btn { width: 50px; height: 50px; border-radius: 50%; background: #fff; border: 1px solid #ddd; display: grid; place-items: center; font-size: 20px; color: #666; cursor: pointer; }
+.dial-tabs { display: flex; border-top: 1px solid #eee; padding: 10px 0 14px; margin-top: auto; }
+.dial-tab { flex: 1; text-align: center; color: #888; font-size: 12px; }
+.dial-tab .dial-tab-icon { font-size: 18px; margin-bottom: 2px; }
+.dial-tab.active { color: #2f80ed; }
+
+/* 通話中頁 */
+#phoneActivePage { width: 100%; height: 100%; position: absolute; top: 0; left: 0; background: linear-gradient(180deg, #1c1c1e 0%, #2c2c2e 100%); z-index: 171; display: none; flex-direction: column; align-items: center; padding: 60px 20px 30px; color: #fff; }
+.phone-call-avatar { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 3px solid #ff6fa0; margin-bottom: 12px; }
+.phone-call-name { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.phone-call-status { font-size: 14px; color: #ff6fa0; margin-bottom: 16px; }
+.phone-dialog-line { background: rgba(255,255,255,0.08); border-radius: 14px; padding: 14px; font-size: 15px; line-height: 1.6; color: #eee; width: 100%; min-height: 70px; margin-bottom: 14px; }
+.phone-options { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.phone-option { background: #2c2c2e; border: 1px solid #3a3a3c; border-radius: 12px; padding: 13px 14px; font-size: 14px; color: #fff; cursor: pointer; transition: 0.2s; }
+.phone-option:active { background: #ff6fa0; border-color: #ff6fa0; }
+.phone-end-btn { margin-top: 14px; background: #ff3b30; color: #fff; border: none; border-radius: 24px; padding: 12px 28px; font-size: 15px; cursor: pointer; }
+
 /* 語音條樣式 */
 .voice-bar { display: inline-flex; align-items: center; gap: 6px; background: #3a3a3c; padding: 4px 8px; border-radius: 10px; color: #fff; font-size: 12px; }
 .voice-bar .voice-icon { font-size: 14px; }
@@ -189,7 +218,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     <span>📶 🔋</span>
   </div>
 
-  <!-- 純語音播放器（用 audio） -->
   <audio id="voicePlayer" style="display:none;"></audio>
 
   <div class="screen">
@@ -200,7 +228,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="title" id="lockTimeText">--:--</div>
         <div class="sub" id="lockTip"></div>
       </div>
-      <!-- 锁屏通知 -->
       <div class="lock-notif" onclick="goWechatFromLock()">
         <div class="lock-notif-icon">💬</div>
         <div class="lock-notif-text">
@@ -258,7 +285,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
         <div class="app-item" onclick="openWeather()"><div class="app-icon weather">⛅</div><div class="app-name">天气</div></div>
         <div class="app-item" onclick="openPhotos()"><div class="app-icon photo">🌄</div><div class="app-name">照片</div></div>
         <div class="app-item" onclick="openCalendar()"><div class="app-icon calendar">📅</div><div class="app-name">日历</div></div>
-        <div class="app-item"><div class="app-icon phone">📞</div><div class="app-name">通话</div></div>
+        <div class="app-item" onclick="openPhone()"><div class="app-icon phone">📞</div><div class="app-name">通话</div></div>
         <div class="app-item"><div class="app-icon files">📁</div><div class="app-name">文件</div></div>
         <div class="app-item" onclick="openQQMusic()"><div class="app-icon qqmusic">🎵</div><div class="app-name">QQ音乐</div></div>
         <div class="app-item"><div class="app-icon snapchat">👻</div><div class="app-name">Snapchat</div></div>
@@ -539,6 +566,50 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       </div>
     </div>
 
+    <!-- 通話撥號盤 -->
+    <div id="phonePage">
+      <div class="dial-top">
+        <span class="dial-back" onclick="closePhone()">&lt;</span>
+        <span class="dial-title">通话</span>
+        <span style="width:30px;"></span>
+      </div>
+      <div class="dial-number" id="dialNumber"></div>
+      <div class="dial-grid">
+        <div class="dial-key" onclick="dialPress('1')">1</div>
+        <div class="dial-key" onclick="dialPress('2')">2<span>ABC</span></div>
+        <div class="dial-key" onclick="dialPress('3')">3<span>DEF</span></div>
+        <div class="dial-key" onclick="dialPress('4')">4<span>GHI</span></div>
+        <div class="dial-key" onclick="dialPress('5')">5<span>JKL</span></div>
+        <div class="dial-key" onclick="dialPress('6')">6<span>MNO</span></div>
+        <div class="dial-key" onclick="dialPress('7')">7<span>PQRS</span></div>
+        <div class="dial-key" onclick="dialPress('8')">8<span>TUV</span></div>
+        <div class="dial-key" onclick="dialPress('9')">9<span>WXYZ</span></div>
+        <div class="dial-key" onclick="dialPress('*')">*</div>
+        <div class="dial-key" onclick="dialPress('0')">0<span>+</span></div>
+        <div class="dial-key" onclick="dialPress('#')">#</div>
+      </div>
+      <div class="dial-call-row">
+        <div style="width:50px;"></div>
+        <div class="dial-call-btn" onclick="startCallToWang()">📞</div>
+        <div class="dial-del-btn" onclick="dialDel()">⌫</div>
+      </div>
+      <div class="dial-tabs">
+        <div class="dial-tab"><div class="dial-tab-icon">🕘</div>通话记录</div>
+        <div class="dial-tab"><div class="dial-tab-icon">👤</div>通讯录</div>
+        <div class="dial-tab active"><div class="dial-tab-icon">⌨️</div>数字键盘</div>
+      </div>
+    </div>
+
+    <!-- 通話中頁 -->
+    <div id="phoneActivePage">
+      <img class="phone-call-avatar" src="https://i.meee.com.tw/JmBdaRZ.jpg" />
+      <div class="phone-call-name">汪苏泷</div>
+      <div class="phone-call-status" id="phoneCallStatus">通话中 00:00</div>
+      <div class="phone-dialog-line" id="phoneDialogLine"></div>
+      <div class="phone-options" id="phoneOptions"></div>
+      <button class="phone-end-btn" onclick="endCall()">挂断</button>
+    </div>
+
     <!-- 聊天頁 -->
     <div id="chatPage">
       <div class="chat-top-bar">
@@ -575,14 +646,6 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   updateAllTime();
   setInterval(updateAllTime, 1000);
 
-  const lockSentenceList = [
-    { sub: "属于我们的安静时刻开始了。" },
-    { sub: "今天辛苦啦，好好放松一下。" },
-    { sub: "风很安静，我在想你。" },
-    { sub: "愿你今晚可以卸下所有疲惫。" },
-    { sub: "好多小事，想慢慢讲给你听。" },
-    { sub: "无论几点，我都会回你。" }
-  ];
   function updateLockTip() {
     const h = new Date().getHours();
     let pool;
@@ -610,6 +673,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
 
   let lockNotifIsVoice = false;
   let lockNotifVoiceUrl = "";
+  let pendingGoChat = false;
 
   function getVoicePoolByHour() {
     const h = new Date().getHours();
@@ -618,6 +682,8 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   }
 
   function hideAllScreens() {
+    document.getElementById("phonePage").style.display = "none";
+    document.getElementById("phoneActivePage").style.display = "none";
     document.getElementById("qqMusicPage").style.display = "none";
     document.getElementById("meituanPage").style.display = "none";
     document.getElementById("contactPage").style.display = "none";
@@ -903,8 +969,32 @@ html, body { height: 100%; overflow: hidden; background: #222; }
       if (text.includes("难过") || text.includes("不开心") || text.includes("委屈") || text.includes("伤心") || text.includes("哭") || text.includes("难受") || text.includes("心累")) {
         return ["怎么啦宝宝？谁惹你不高兴了？","别难过，我一直在呢。","你可以有哭的权利，我也为你保留哭的权利。","抱抱，不哭了啊。","遇到什么烦心事了？跟我说说。","别难受了，我看着心里都堵得慌。","乖，有我在呢，天塌下来我顶着。"][Math.floor(Math.random() * 7)];
       }
-      if (text.includes("老公") || text.includes("哥哥") || text.includes("苏泷") || text.includes("宝贝") || text.includes("亲爱的")) {
-        return WANG_POOL.callMe[Math.floor(Math.random() * WANG_POOL.callMe.length)];
+      if (text.includes("哥哥")) {
+        return [
+          "哎！哥哥在呢，怎么啦宝宝？",
+          "听见啦听见啦，宝宝再叫一声呗。",
+          "叫这么好听，是不是有事求我呀？",
+          "这一声哥哥叫得我心都化了。",
+          "哥哥这会儿在忙呢，但看到你叫我还是得秒回啊。"
+        ][Math.floor(Math.random() * 5)];
+      }
+      if (text.includes("老公")) {
+        return [
+          "叫老公干嘛呀？（暗爽）",
+          "这一声老公叫得我心都化了。",
+          "叫得这么甜，是不是想我了？",
+          "老公在呢，宝宝怎么啦？",
+          "再叫一声听听？我还没听够呢。"
+        ][Math.floor(Math.random() * 5)];
+      }
+      if (text.includes("汪苏泷") || text.includes("苏泷")) {
+        return [
+          "突然连名带姓地叫我，我有点慌，我是不是做错啥了？",
+          "汪苏泷在呢，你的专属汪苏泷。",
+          "怎么突然叫我全名？别吓我啊，我乖乖的。",
+          "汪苏泷报到，宝宝有什么吩咐？",
+          "连名带姓的，我听着怎么有点生分呢，还是叫哥哥好听。"
+        ][Math.floor(Math.random() * 5)];
       }
       if (text.includes("回来") || text.includes("到家") || text.includes("下班") || text.includes("多久") || text.includes("忙完")) {
         return ["刚下飞机，马上就到家啦！有没有想我？","还在录音棚呢，不过快了，忙完这一段就飞奔回去见你。","大概还要半个小时吧，你要是困了就先睡，我回去轻一点。","怎么，才分开一会就想我啦？这就往回走。","路上啦路上啦，给你带了你最爱吃的那家夜宵！"][Math.floor(Math.random() * 5)];
@@ -1142,15 +1232,20 @@ html, body { height: 100%; overflow: hidden; background: #222; }
   });
   document.getElementById("delKey").onclick = ()=>{ passwordInput = passwordInput.slice(0,-1); updateDots(); };
   function updateDots(){ dots.forEach((d,i)=>{ d.classList.toggle("filled", i < passwordInput.length); }) }
-  let pendingGoChat = false;
+
   function checkPass() {
     if (passwordInput === correctPassword) {
       passScreen.style.display = "none";
+      const shouldGoChat = pendingGoChat;
       pendingGoChat = false;
       homeScreen.style.display = "none";
       hideAllScreens();
-      document.getElementById("wechatList").style.display = "none";
-      openChat("wangsulong");
+      if (shouldGoChat) {
+        document.getElementById("wechatList").style.display = "none";
+        openChat("wangsulong");
+      } else {
+        document.getElementById("homeScreen").style.display = "flex";
+      }
     } else {
       if (navigator.vibrate) { navigator.vibrate([100, 50, 100]); }
       const dotWrap = document.getElementById("dotWrap"); dotWrap.classList.add("pass-shake"); 
@@ -1294,7 +1389,7 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     if (!el) return;
     const h = new Date().getHours();
     const isNight = (h >= 21 || h < 6);
-    if (Math.random() < 0.7) {
+    if (Math.random() < 0.5) {
       lockNotifIsVoice = true;
       lockNotifVoiceUrl = isNight ? VOICE_SLEEP : VOICE_GENERAL;
       el.innerHTML = `<span class="voice-bar"><span class="voice-icon">🔊</span><span>语音消息 · 点击查看</span></span>`;
@@ -1316,6 +1411,414 @@ html, body { height: 100%; overflow: hidden; background: #222; }
     const audio = document.getElementById("qqAudio");
     if (audio) audio.pause();
     document.getElementById("qqMusicPage").style.display = "none";
+    document.getElementById("homeScreen").style.display = "flex";
+  }
+
+  /* ===== 通話功能 ===== */
+  let dialInput = "";
+  function openPhone() {
+    hideAllScreens();
+    document.getElementById("phonePage").style.display = "flex";
+    dialInput = "";
+    document.getElementById("dialNumber").innerText = "";
+  }
+  function closePhone() {
+    document.getElementById("phonePage").style.display = "none";
+    document.getElementById("homeScreen").style.display = "flex";
+  }
+  function dialPress(v) {
+    if (dialInput.length >= 15) return;
+    dialInput += v;
+    document.getElementById("dialNumber").innerText = dialInput;
+  }
+  function dialDel() {
+    dialInput = dialInput.slice(0, -1);
+    document.getElementById("dialNumber").innerText = dialInput;
+  }
+
+  const PHONE_DIALOGUE = {
+    start: {
+      line: "喂？是我。今天北京好冷，你那边呢，有没有多穿点？",
+      options: [
+        { text: "有啊，穿了羽绒服，但还是很想你", next: "miss" },
+        { text: "冷死了，手脚都冰凉", next: "cold" },
+        { text: "还好吧，你在忙什么？", next: "busy" },
+        { text: "你怎么突然打电话给我？", next: "why" }
+      ]
+    },
+    miss: {
+      line: "我也想你。刚录完音出来，风一吹，脑子里第一个冒出来的就是你。",
+      options: [
+        { text: "那你什么时候回来？", next: "when" },
+        { text: "给我唱首歌吧", next: "sing" },
+        { text: "我也想听你的声音", next: "voice" },
+        { text: "快去吃饭吧，别饿着", next: "eat" }
+      ]
+    },
+    cold: {
+      line: "手冰凉？赶紧揣兜里，或者找个热水袋。我要是在你旁边就给你捂着了。",
+      options: [
+        { text: "那你快点回来", next: "when" },
+        { text: "你给我唱首歌暖暖", next: "sing" },
+        { text: "你也要注意保暖", next: "care" },
+        { text: "我有点想哭", next: "cry" }
+      ]
+    },
+    busy: {
+      line: "刚录完一段和声，现在在棚里歇着。听到你声音，感觉一天的累都散了。",
+      options: [
+        { text: "辛苦啦，早点休息", next: "care" },
+        { text: "新歌是什么风格的？", next: "newsong" },
+        { text: "我想你了", next: "miss" },
+        { text: "那你先忙吧", next: "bye" }
+      ]
+    },
+    why: {
+      line: "想你了不行吗？非得有事才能打给你啊。",
+      options: [
+        { text: "行行行，我也想你", next: "miss" },
+        { text: "哼，那你多说两句", next: "voice" },
+        { text: "你是不是又熬夜了", next: "care" },
+        { text: "好啦，我原谅你", next: "sing" }
+      ]
+    },
+    when: {
+      line: "快了，忙完这一段就回去。给你带好吃的，等我。",
+      options: [
+        { text: "那说好了啊", next: "bye" },
+        { text: "我想听你唱歌", next: "sing" },
+        { text: "注意安全", next: "care" },
+        { text: "我等你", next: "bye" }
+      ]
+    },
+    sing: {
+      line: "行，那我就清唱两句啊……「你就是我的小星星，挂在那天上放光明……」好了，不许嫌难听。",
+      audioUrl: "https://files.catbox.moe/x068oh.mov",
+      options: [
+        { text: "好好听！", next: "praise" },
+        { text: "再来一首！", next: "voice" },
+        { text: "我录下来了", next: "praise" },
+        { text: "好啦，快去忙吧", next: "bye" }
+      ]
+    },
+    voice: {
+      line: "听见我声音了吧？那就别胡思乱想了，乖乖的。",
+      options: [
+        { text: "嗯，乖乖的", next: "bye" },
+        { text: "再聊一会儿嘛", next: "miss" },
+        { text: "你才要乖乖的", next: "care" },
+        { text: "爱你", next: "love" }
+      ]
+    },
+    eat: {
+      line: "知道啦，这就去吃。你也是，别光顾着跟我聊天忘了吃饭。",
+      options: [
+        { text: "好，吃完跟我说", next: "bye" },
+        { text: "我想听你唱歌", next: "sing" },
+        { text: "爱你", next: "love" },
+        { text: "挂啦，拜拜", next: "bye" }
+      ]
+    },
+    care: {
+      line: "我这边好着呢，录音棚里有暖气。倒是你，别冻着，别熬夜，听见没？",
+      options: [
+        { text: "听见了", next: "bye" },
+        { text: "你也是", next: "love" },
+        { text: "再聊会儿", next: "miss" },
+        { text: "好啦挂吧", next: "bye" }
+      ]
+    },
+    newsong: {
+      line: "比较温柔的那种，副歌我自己挺喜欢的。等做好了第一个给你听。",
+      options: [
+        { text: "期待！", next: "praise" },
+        { text: "那我等着", next: "bye" },
+        { text: "爱你", next: "love" },
+        { text: "唱两句呗", next: "sing" }
+      ]
+    },
+    praise: {
+      line: "嘿嘿，你这么夸我，我都不好意思了。好啦，我得去忙了，晚点再聊。",
+      options: [
+        { text: "去吧，拜拜", next: "bye" },
+        { text: "再抱一下", next: "love" },
+        { text: "我会想你的", next: "bye" },
+        { text: "早去早回", next: "bye" }
+      ]
+    },
+    cry: {
+      line: "别哭别哭，我这不是在吗？有啥委屈跟我说。",
+      options: [
+        { text: "就是想你了", next: "miss" },
+        { text: "没事，听你声音就好了", next: "praise" },
+        { text: "你要早点回来", next: "when" },
+        { text: "嗯，我不哭了", next: "bye" }
+      ]
+    },
+    love: {
+      line: "我也爱你。挂了啊，记得吃饭，记得穿暖。",
+      options: [
+        { text: "挂啦，爱你", next: "bye" },
+        { text: "拜拜", next: "bye" }
+      ]
+    },
+    bye: {
+      line: "好啦，那就先这样。想我了随时打给我，我一直在。",
+      options: [
+        { text: "挂断", next: "END" }
+      ]
+    },
+    dinner: {
+      line: "晚饭吃了吗？我刚收工，正想找点热的吃。",
+      options: [
+        { text: "还没，等你一起吃", next: "when" },
+        { text: "吃了，吃的面", next: "eat" },
+        { text: "你吃什么呀？", next: "food" },
+        { text: "不饿，不想吃", next: "care" }
+      ]
+    },
+    food: {
+      line: "我想吃碗热汤面，加个蛋。你那边有没有什么好吃的？",
+      options: [
+        { text: "我想吃火锅", next: "hotpot" },
+        { text: "给你点个外卖？", next: "eat" },
+        { text: "我去给你煮", next: "love" },
+        { text: "随便吃点吧", next: "bye" }
+      ]
+    },
+    hotpot: {
+      line: "火锅好啊，冬天吃火锅最舒服了。等我回去，我们一起吃。",
+      options: [
+        { text: "那说好了", next: "when" },
+        { text: "想吃辣锅", next: "food" },
+        { text: "现在就想吃", next: "miss" },
+        { text: "你先忙吧", next: "bye" }
+      ]
+    },
+    weather: {
+      line: "你今天那边天气怎么样？我这下雪了，冷得要命。",
+      options: [
+        { text: "也下雪了，好冷", next: "cold" },
+        { text: "晴天，但风很大", next: "care" },
+        { text: "下雨了，没带伞", next: "rain" },
+        { text: "你在外面吗？", next: "busy" }
+      ]
+    },
+    rain: {
+      line: "下雨没带伞？找个地方躲一下，别淋湿了。真想现在就给你送伞。",
+      options: [
+        { text: "那你来吧", next: "when" },
+        { text: "我在便利店躲着", next: "care" },
+        { text: "你带伞了吗？", next: "care" },
+        { text: "没事，冲回去", next: "cold" }
+      ]
+    },
+    work: {
+      line: "今天工作/上课累不累？有没有人欺负你？",
+      options: [
+        { text: "累死了", next: "tired" },
+        { text: "还好，就是有点想你", next: "miss" },
+        { text: "有人烦我", next: "angry" },
+        { text: "不累，你呢？", next: "busy" }
+      ]
+    },
+    tired: {
+      line: "累了就歇一会儿，别硬撑。我这边刚忙完，也有点累了。",
+      options: [
+        { text: "那我们一起休息", next: "night" },
+        { text: "你也早点睡", next: "night" },
+        { text: "想听你唱歌", next: "sing" },
+        { text: "再陪我聊会儿", next: "miss" }
+      ]
+    },
+    sick: {
+      line: "身体怎么样？有没有哪里不舒服？别瞒着我。",
+      options: [
+        { text: "有点感冒", next: "care" },
+        { text: "没事，好着呢", next: "praise" },
+        { text: "肚子有点痛", next: "care" },
+        { text: "你也要注意身体", next: "love" }
+      ]
+    },
+    angry: {
+      line: "谁惹你生气了？跟我说，我帮你骂他。",
+      options: [
+        { text: "就是一个人", next: "angry2" },
+        { text: "没事，看到你就好了", next: "praise" },
+        { text: "你会不会也觉得我烦？", next: "care" },
+        { text: "算了，不想说", next: "bye" }
+      ]
+    },
+    angry2: {
+      line: "别气别气，不值得。要不我给你唱首歌消消气？",
+      options: [
+        { text: "好啊", next: "sing" },
+        { text: "还是你最好", next: "love" },
+        { text: "不用了，想听你说话", next: "voice" },
+        { text: "我没事了", next: "bye" }
+      ]
+    },
+    jealous: {
+      line: "刚刚谁给你发消息了？我好像看到别人名字。",
+      options: [
+        { text: "吃醋啦？", next: "praise" },
+        { text: "就是普通朋友", next: "care" },
+        { text: "你才吃醋呢", next: "love" },
+        { text: "别乱想", next: "bye" }
+      ]
+    },
+    hug: {
+      line: "过来，抱一下。虽然隔着电话，但心意在。",
+      options: [
+        { text: "抱抱", next: "love" },
+        { text: "再抱紧一点", next: "miss" },
+        { text: "我也想抱你", next: "when" },
+        { text: "好啦，害羞了", next: "praise" }
+      ]
+    },
+    kiss: {
+      line: "亲一下，就一下。别多想啊。",
+      options: [
+        { text: "就一下？", next: "jealous" },
+        { text: "亲亲😘", next: "love" },
+        { text: "不够，还要", next: "hug" },
+        { text: "好啦好啦", next: "bye" }
+      ]
+    },
+    sleep: {
+      line: "困了吗？睡不着的话，我陪你聊到你睡着。",
+      options: [
+        { text: "还不太困", next: "miss" },
+        { text: "有点困了", next: "night" },
+        { text: "给我讲个故事", next: "story" },
+        { text: "晚安", next: "night" }
+      ]
+    },
+    story: {
+      line: "从前有个小朋友，每天都要等一个人回家……好啦，你猜后面呢？",
+      options: [
+        { text: "等到了吗？", next: "love" },
+        { text: "你在说自己吗？", next: "praise" },
+        { text: "继续讲嘛", next: "voice" },
+        { text: "我要睡了", next: "night" }
+      ]
+    },
+    morning: {
+      line: "早啊，醒了没？今天也要元气满满。",
+      options: [
+        { text: "刚醒，还想睡", next: "sleep" },
+        { text: "早～你呢？", next: "busy" },
+        { text: "想你了", next: "miss" },
+        { text: "今天天气怎么样？", next: "weather" }
+      ]
+    },
+    movie: {
+      line: "最近有部电影好像不错，要不要一起看？",
+      options: [
+        { text: "好啊，什么时候", next: "when" },
+        { text: "我看过了，还行", next: "praise" },
+        { text: "想看恐怖片", next: "hug" },
+        { text: "你先看吧", next: "bye" }
+      ]
+    },
+    concert: {
+      line: "下次演唱会你想坐哪里？我给你留最好的位置。",
+      options: [
+        { text: "第一排！", next: "praise" },
+        { text: "只要能看到你就好", next: "love" },
+        { text: "别太贵啊", next: "care" },
+        { text: "等你开唱", next: "when" }
+      ]
+    },
+    travel: {
+      line: "等忙完这段，要不要一起出去走走？想去哪？",
+      options: [
+        { text: "想去海边", next: "hug" },
+        { text: "想去你老家", next: "food" },
+        { text: "你来定吧", next: "praise" },
+        { text: "以后再说吧", next: "bye" }
+      ]
+    },
+    pet: {
+      line: "你想不想养只小猫？我看别人家的猫挺可爱的。",
+      options: [
+        { text: "想！养两只", next: "hug" },
+        { text: "怕麻烦", next: "care" },
+        { text: "你养我就养", next: "love" },
+        { text: "还是养你吧", next: "jealous" }
+      ]
+    },
+    future: {
+      line: "你以后想做什么？有没有特别想做的事？",
+      options: [
+        { text: "想跟你一直在一起", next: "love" },
+        { text: "想去看你所有演唱会", next: "concert" },
+        { text: "想开家小店", next: "food" },
+        { text: "还没想好", next: "care" }
+      ]
+    },
+    night: {
+      line: "晚安，早点睡，不要熬夜了。梦里见。",
+      options: [
+        { text: "晚安，你也早点睡", next: "bye" },
+        { text: "再聊五分钟", next: "miss" },
+        { text: "梦里见", next: "love" },
+        { text: "挂断", next: "END" }
+      ]
+    }
+  };
+
+  let callTimer = null;
+  let callSeconds = 0;
+
+  function startCallToWang() {
+    document.getElementById("phonePage").style.display = "none";
+    document.getElementById("phoneActivePage").style.display = "flex";
+    callSeconds = 0;
+    if (callTimer) clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      callSeconds++;
+      const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+      const s = String(callSeconds % 60).padStart(2, "0");
+      document.getElementById("phoneCallStatus").innerText = `通话中 ${m}:${s}`;
+    }, 1000);
+    showPhoneNode("start");
+  }
+
+  function showPhoneNode(key) {
+    if (key === "END") { endCall(); return; }
+    const node = PHONE_DIALOGUE[key];
+    if (!node) return;
+    document.getElementById("phoneDialogLine").innerText = node.line;
+
+    const player = document.getElementById("voicePlayer");
+    if (player) {
+      if (node.audioUrl) {
+        player.src = node.audioUrl;
+        player.currentTime = 0;
+        player.play().catch(() => {});
+      } else {
+        player.pause();
+      }
+    }
+
+    const optionsEl = document.getElementById("phoneOptions");
+    optionsEl.innerHTML = "";
+    node.options.forEach(opt => {
+      const div = document.createElement("div");
+      div.className = "phone-option";
+      div.innerText = opt.text;
+      div.onclick = () => showPhoneNode(opt.next);
+      optionsEl.appendChild(div);
+    });
+  }
+
+  function endCall() {
+    if (callTimer) { clearInterval(callTimer); callTimer = null; }
+    const player = document.getElementById("voicePlayer");
+    if (player) player.pause();
+    document.getElementById("phoneActivePage").style.display = "none";
+    document.getElementById("phonePage").style.display = "none";
     document.getElementById("homeScreen").style.display = "flex";
   }
 </script>
